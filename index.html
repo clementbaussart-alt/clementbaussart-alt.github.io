@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Flashcards+ : crée, organise et révise tes fiches, avec comparateur de texte.">
+<meta name="description" content="Flashcards+ Studio : crée, organise et révise tes fiches avec un espace de travail 100% modulable.">
 <meta name="theme-color" content="#667eea">
-<title>Flashcards+ · Révisions &amp; Comparateur</title>
+<title>Flashcards+ Studio · Logiciel de Révision Modulable</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -13,72 +13,100 @@
   --primary:#667eea; --primary-2:#764ba2;
   --accent:#11998e; --accent-2:#38ef7d;
   --danger:#ff6b6b;
-  --text:#333333; --text-soft:#666666;
-  --panel:#ffffff; --panel-muted:#f5f7fa; --border:#e0e0e0;
+  --text:#1f2937; --text-soft:#6b7280;
+  --panel:#ffffff; --panel-muted:#f4f6fb; --border:#e2e8f0;
   --card-bg:#ffffff;
-  --known:#38ef7d; --partial:#f5a623; --unknown:#ff6b6b;
-  --radius:14px; --shadow:0 6px 24px rgba(0,0,0,.12);
-  --sidebar-w:280px;
+  --known:#10b981; --partial:#f59e0b; --unknown:#ef4444;
+  --radius:14px; --shadow:0 10px 30px rgba(15,23,42,.12);
+  --sidebar-w:285px;
+  --card-font-size:22px;
+  --font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --pad-container:30px;
+  --gap-base:14px;
 }
+
+/* Densités modulables */
+body.density-compact{--pad-container:18px;--gap-base:8px;--radius:10px}
+body.density-spacious{--pad-container:38px;--gap-base:20px;--radius:18px}
+
+/* Polices modulables */
+body.font-serif{--font-family:Georgia,'Times New Roman',serif}
+body.font-mono{--font-family:'Cascadia Code','Fira Code',Consolas,monospace}
+
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%}
-body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:linear-gradient(135deg,var(--bg-gradient-from),var(--bg-gradient-to)) fixed;color:var(--text);min-height:100vh;line-height:1.45}
+body{font-family:var(--font-family);background:linear-gradient(135deg,var(--bg-gradient-from),var(--bg-gradient-to)) fixed;color:var(--text);min-height:100vh;line-height:1.5;transition:background .25s,color .2s}
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
 input,select,textarea{font:inherit;color:var(--text)}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 60%,transparent);outline-offset:2px}
 .hidden{display:none!important}
-​
+
 /* ===== Boutons génériques ===== */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:10px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--primary),var(--primary-2));transition:transform .15s,box-shadow .15s,filter .15s;white-space:nowrap}
-.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--primary),var(--primary-2));transition:transform .15s,box-shadow .15s,filter .15s;white-space:nowrap}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
 .btn-warm{background:linear-gradient(135deg,var(--partial),#f7b733)}
 .btn-danger{background:linear-gradient(135deg,var(--danger),#ee5a6f)}
 .btn-pink{background:linear-gradient(135deg,#fa709a,#fee140);color:#111}
 .btn-ghost{background:var(--panel-muted);color:var(--text);border:1px solid var(--border)}
-.btn-light{background:rgba(255,255,255,.92);color:#111827;border:1px solid rgba(17,24,39,.2)}
+.btn-ghost:hover:not(:disabled){border-color:var(--primary)}
+.btn-light{background:rgba(255,255,255,.94);color:#111827;border:1px solid rgba(17,24,39,.15);backdrop-filter:blur(8px)}
 .btn-sm{padding:6px 12px;font-size:13px;border-radius:8px}
 .btn-block{width:100%}
 .icon-btn{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:var(--text-soft);transition:background .15s,color .15s}
 .icon-btn:hover{background:var(--panel-muted);color:var(--primary)}
 .icon-btn.danger{font-size:19px;line-height:1}
 .icon-btn.danger:hover{color:var(--danger)}
-​
+
 /* ===== Authentification ===== */
 .auth-page{position:fixed;inset:0;background:linear-gradient(135deg,#667eea,#764ba2);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}
 .auth-page.show{display:flex}
-.auth-container{background:#fff;color:#333;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:36px;width:100%;max-width:440px}
+.auth-container{background:#fff;color:#1f2937;border-radius:22px;box-shadow:0 24px 64px rgba(0,0,0,.32);padding:36px;width:100%;max-width:440px}
 .auth-header{text-align:center;margin-bottom:24px}
 .auth-header h1{font-size:28px;margin-bottom:6px}
-.auth-header p{color:#666;font-size:14px}
+.auth-header p{color:#6b7280;font-size:14px}
 .auth-form{display:flex;flex-direction:column;gap:14px}
 .auth-form h2{font-size:20px}
 .auth-input-group label{display:block;margin-bottom:6px;font-weight:600;font-size:14px}
-.auth-input-group input{width:100%;padding:12px 14px;border:2px solid #e0e0e0;border-radius:10px;font-size:16px;color:#333;background:#fff}
+.auth-input-group input{width:100%;padding:12px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px;color:#1f2937;background:#fff}
 .auth-input-group input:focus{outline:none;border-color:#667eea}
-.auth-toggle{text-align:center;padding-top:14px;border-top:1px solid #e0e0e0;font-size:14px}
+.auth-toggle{text-align:center;padding-top:14px;border-top:1px solid #e2e8f0;font-size:14px}
 .auth-toggle a{color:#667eea;font-weight:600;cursor:pointer}
 .auth-msg{display:none;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:14px}
-.auth-msg.error{background:#ffe5e5;color:#c0392b}
-.auth-msg.success{background:#e3f9e5;color:#1e7e34}
+.auth-msg.error{background:#fee2e2;color:#b91c1c}
+.auth-msg.success{background:#dcfce7;color:#15803d}
 .auth-msg.show{display:block}
-.guest-button{padding:12px;border-radius:10px;background:#f0f2f7;color:#333;font-weight:600;border:1px dashed #b8c0d6}
-.guest-button:hover{background:#e6e9f2}
-.auth-note{font-size:12px;color:#888;text-align:center}
-​
-/* ===== Layout ===== */
+.guest-button{padding:12px;border-radius:10px;background:#f1f5f9;color:#1f2937;font-weight:600;border:1px dashed #94a3b8}
+.guest-button:hover{background:#e2e8f0}
+.auth-note{font-size:12px;color:#6b7280;text-align:center;margin-top:14px}
+
+/* ===== Layout & Sidebar modulable ===== */
 #appContent{display:none;min-height:100vh}
 #appContent.show{display:block}
-.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar-w);background:var(--panel);border-right:1px solid var(--border);box-shadow:2px 0 12px rgba(0,0,0,.08);display:flex;flex-direction:column;z-index:200;transition:transform .25s ease}
+.sidebar{position:fixed;top:0;bottom:0;left:0;width:var(--sidebar-w);background:var(--panel);border-right:1px solid var(--border);box-shadow:2px 0 18px rgba(0,0,0,.08);display:flex;flex-direction:column;z-index:200;transition:transform .25s ease}
+body.sidebar-right .sidebar{left:auto;right:0;border-right:none;border-left:1px solid var(--border);box-shadow:-2px 0 18px rgba(0,0,0,.08)}
 body.sidebar-collapsed .sidebar{transform:translateX(-100%)}
-.main-content{margin-left:var(--sidebar-w);padding:20px 28px 80px;transition:margin-left .25s ease;min-height:100vh}
-body.sidebar-collapsed .main-content{margin-left:0}
-.toggle-sidebar-btn{position:fixed;top:16px;left:calc(var(--sidebar-w) + 8px);z-index:210;width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:left .25s ease,transform .25s}
-body.sidebar-collapsed .toggle-sidebar-btn{left:8px;transform:rotate(180deg)}
+body.sidebar-right.sidebar-collapsed .sidebar{transform:translateX(100%)}
+
+.main-content{margin-left:var(--sidebar-w);padding:16px 26px 80px;transition:margin .25s ease;min-height:100vh}
+body.sidebar-right .main-content{margin-left:0;margin-right:var(--sidebar-w)}
+body.sidebar-collapsed .main-content,body.sidebar-right.sidebar-collapsed .main-content{margin-left:0;margin-right:0}
+
+.toggle-sidebar-btn{position:fixed;top:16px;left:calc(var(--sidebar-w) + 10px);z-index:210;width:32px;height:32px;border-radius:9px;background:var(--panel);color:var(--text);border:1px solid var(--border);box-shadow:0 4px 12px rgba(0,0,0,.14);transition:left .25s ease,right .25s ease,transform .25s}
+body.sidebar-collapsed .toggle-sidebar-btn{left:12px;transform:rotate(180deg)}
+body.sidebar-right .toggle-sidebar-btn{left:auto;right:calc(var(--sidebar-w) + 10px);transform:rotate(180deg)}
+body.sidebar-right.sidebar-collapsed .toggle-sidebar-btn{right:12px;transform:none}
 .sidebar-backdrop{display:none}
-​
-.user-section{padding:16px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+
+/* Barre d'outils supérieure façon logiciel */
+.app-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:1240px;margin:0 auto 16px;padding:10px 14px 10px 44px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(12px);border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+body.sidebar-right .app-topbar{padding:10px 44px 10px 14px}
+.topbar-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--text)}
+.topbar-brand .badge-ver{font-size:11px;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--primary) 15%,transparent);color:var(--primary);font-weight:700}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.user-section{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
 .user-info{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px;border-radius:10px}
 .user-info:hover{background:var(--panel-muted)}
 .user-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;overflow:hidden;flex-shrink:0}
@@ -88,7 +116,7 @@ body.sidebar-collapsed .toggle-sidebar-btn{left:8px;transform:rotate(180deg)}
 .user-status{font-size:12px;color:var(--text-soft)}
 .public-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-soft)}
 .user-search{position:relative}
-.user-search input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);font-size:13px}
+.user-search input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel-muted);font-size:13px}
 .user-search-results{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);z-index:20;max-height:260px;overflow:auto}
 .user-search-results:empty{display:none}
 .user-result{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;font-size:13px}
@@ -99,21 +127,21 @@ body.sidebar-collapsed .toggle-sidebar-btn{left:8px;transform:rotate(180deg)}
 .storage-info{font-size:11px;color:var(--text-soft)}
 .storage-bar{height:4px;background:var(--panel-muted);border-radius:4px;overflow:hidden;margin-top:3px}
 .storage-bar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--partial),var(--danger));background-size:300px 100%}
-​
-.sidebar-nav{padding:10px 16px;border-bottom:1px solid var(--border)}
-.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:500}
+
+.sidebar-nav{padding:10px 16px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;font-weight:600;font-size:14px}
 .nav-item:hover{background:var(--panel-muted)}
 .nav-item.active{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff}
 .folder-section{flex:1;overflow-y:auto;padding:14px 16px}
 .folder-section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.folder-section-header h3{font-size:12px;color:var(--text-soft);text-transform:uppercase;letter-spacing:.6px}
+.folder-section-header h3{font-size:11px;color:var(--text-soft);text-transform:uppercase;letter-spacing:.7px;font-weight:800}
 .folder-section-buttons{display:flex;gap:6px}
 .mini-btn{padding:5px 10px;border-radius:7px;color:#fff;font-size:12px;font-weight:700;background:var(--primary)}
 .mini-btn.accent{background:var(--accent)}
 .mini-btn:hover{filter:brightness(.92)}
 .category-item{margin-bottom:6px}
 .category-header{display:flex;align-items:center;gap:6px;padding:7px 8px;background:var(--panel-muted);border-radius:8px;cursor:pointer}
-.category-header:hover{background:var(--border)}
+.category-header:hover{background:color-mix(in srgb,var(--primary) 10%,var(--panel-muted))}
 .category-header.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
 .category-toggle{font-size:10px;transition:transform .2s;width:14px;text-align:center}
 .category-toggle.open{transform:rotate(90deg)}
@@ -129,57 +157,61 @@ body.sidebar-collapsed .toggle-sidebar-btn{left:8px;transform:rotate(180deg)}
 .folder-item.active{border-color:var(--primary);color:var(--primary);font-weight:600;background:var(--panel-muted)}
 .folder-item .folder-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sidebar-empty{font-size:13px;color:var(--text-soft);padding:8px}
-​
-.app-header{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;max-width:1200px;margin:0 auto 16px;padding-left:30px}
-.container{max-width:1200px;margin:0 auto;background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:32px}
+
+.container{max-width:1240px;margin:0 auto;background:var(--panel);border-radius:calc(var(--radius) + 6px);box-shadow:var(--shadow);padding:var(--pad-container);border:1px solid color-mix(in srgb,var(--border) 60%,transparent)}
 .page{display:none}
 .page.active{display:block;animation:fade .2s ease}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .page-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .page-header h2{font-size:26px;flex:1;min-width:0;overflow-wrap:anywhere}
-.subtitle{color:var(--text-soft);font-size:14px;margin-bottom:22px}
+.subtitle{color:var(--text-soft);font-size:14px;margin-bottom:20px}
 .breadcrumb{font-size:14px;margin-bottom:14px}
 .breadcrumb a{color:var(--primary);cursor:pointer;font-weight:600}
 .breadcrumb a:hover{text-decoration:underline}
-​
-/* ===== Accueil ===== */
-.home-hero{text-align:center;padding:20px 10px 10px}
-.home-hero h1{font-size:40px;margin-bottom:8px}
-.home-hero p{color:var(--text-soft);font-size:17px}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:28px}
-.stat-card{background:var(--panel-muted);border:1px solid var(--border);padding:22px;border-radius:var(--radius);text-align:center}
-.stat-card-value{font-size:34px;font-weight:800;color:var(--primary)}
+
+/* ===== Accueil modulable ===== */
+.home-hero{text-align:center;padding:12px 10px 6px}
+.home-hero h1{font-size:36px;margin-bottom:6px;letter-spacing:-.5px}
+.home-hero p{color:var(--text-soft);font-size:16px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--gap-base);margin-top:22px}
+.stat-card{background:var(--panel-muted);border:1px solid var(--border);padding:20px;border-radius:var(--radius);text-align:center;transition:transform .15s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-card-value{font-size:32px;font-weight:800;color:var(--primary)}
 .stat-card-label{font-size:13px;color:var(--text-soft);font-weight:600}
-.quick-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.quick-actions .btn{flex:1 1 180px}
-.section-title{font-size:22px;margin:34px 0 14px}
-.course-list{display:flex;flex-direction:column;gap:12px}
-.course-card{display:flex;align-items:center;gap:14px;background:var(--panel-muted);border:1px solid var(--border);padding:18px 20px;border-radius:12px;cursor:pointer;transition:transform .15s,border-color .15s}
-.course-card:hover{transform:translateX(4px);border-color:var(--primary)}
+.mastery-widget{margin-top:20px;background:var(--panel-muted);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px}
+.mastery-header{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:8px}
+.mastery-bar{height:10px;border-radius:99px;background:var(--border);overflow:hidden;display:flex}
+.mastery-bar span{height:100%;transition:width .4s ease}
+.quick-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.quick-actions .btn{flex:1 1 170px}
+.section-title{font-size:20px;margin:28px 0 12px;display:flex;align-items:center;justify-content:space-between}
+.course-list{display:flex;flex-direction:column;gap:var(--gap-base)}
+.course-card{display:flex;align-items:center;gap:14px;background:var(--panel-muted);border:1px solid var(--border);padding:16px 20px;border-radius:var(--radius);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.course-card:hover{transform:translateX(4px);border-color:var(--primary);box-shadow:0 4px 14px rgba(0,0,0,.06)}
 .course-card-left{flex:1;min-width:0}
 .course-card-title{font-size:17px;font-weight:700;overflow-wrap:anywhere}
 .course-card-info{font-size:13px;color:var(--text-soft)}
-.course-card-arrow{font-size:22px;color:var(--primary)}
+.course-card-arrow{font-size:20px;color:var(--primary);font-weight:700}
 .empty-msg{color:var(--text-soft);text-align:center;padding:26px}
-​
+
 /* ===== Listes ===== */
-.lists-grid{display:flex;flex-direction:column;gap:14px;margin-bottom:22px}
-.list-card{position:relative;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,var(--panel-muted),color-mix(in srgb,var(--primary) 12%,var(--panel)));border:1px solid var(--border);padding:22px 24px;border-radius:var(--radius);transition:transform .15s,box-shadow .15s}
-.list-card:hover{transform:translateX(4px);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.lists-grid{display:flex;flex-direction:column;gap:var(--gap-base);margin-bottom:22px}
+.list-card{position:relative;display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,var(--panel-muted),color-mix(in srgb,var(--primary) 10%,var(--panel)));border:1px solid var(--border);padding:20px 24px;border-radius:var(--radius);transition:transform .15s,box-shadow .15s}
+.list-card:hover{transform:translateX(4px);box-shadow:0 8px 22px rgba(0,0,0,.1)}
 .list-card-left{flex:1;min-width:200px}
-.list-card-title{font-size:20px;font-weight:700;margin-bottom:4px;overflow-wrap:anywhere;padding-right:90px}
+.list-card-title{font-size:19px;font-weight:700;margin-bottom:4px;overflow-wrap:anywhere;padding-right:90px}
 .list-card-count{font-size:13px;color:var(--text-soft)}
 .list-card-progress{font-size:13px;color:var(--primary);font-weight:700;margin-top:4px}
 .mini-progress{display:flex;height:6px;border-radius:6px;overflow:hidden;background:var(--border);margin-top:8px;max-width:320px}
 .mini-progress span{display:block;height:100%}
 .mp-known{background:var(--known)}.mp-partial{background:var(--partial)}.mp-unknown{background:var(--unknown)}
 .list-card-actions{display:flex;gap:8px;flex-wrap:wrap}
-.list-card-buttons{position:absolute;top:8px;right:8px;display:flex;gap:2px;opacity:.15;transition:opacity .15s}
+.list-card-buttons{position:absolute;top:8px;right:8px;display:flex;gap:2px;opacity:.25;transition:opacity .15s}
 .list-card:hover .list-card-buttons,.list-card-buttons:focus-within{opacity:1}
-​
+
 /* ===== Gestion des cartes ===== */
-.add-card-grid{display:grid;grid-template-columns:1fr 1fr 150px;gap:12px;align-items:start}
-.field-label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;margin-bottom:5px}
+.add-card-grid{display:grid;grid-template-columns:1fr 1fr 165px;gap:12px;align-items:start}
+.field-label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12px;letter-spacing:.4px;margin-bottom:5px}
 .field-label .num{background:var(--primary);color:#fff;width:18px;height:18px;border-radius:50%;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
 .editor-content{width:100%;min-height:110px;max-height:340px;overflow-y:auto;padding:10px 12px;border:2px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);font-size:14px;resize:vertical;overflow-wrap:anywhere}
 .editor-content:focus{outline:none;border-color:var(--primary)}
@@ -214,24 +246,27 @@ body.sidebar-collapsed .toggle-sidebar-btn{left:8px;transform:rotate(180deg)}
 .card-preview{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}
 .card-preview>div{min-width:0;overflow-wrap:anywhere}
 .card-preview .lbl{display:block;font-size:11px;font-weight:800;color:var(--text-soft);text-transform:uppercase;margin-bottom:2px}
-.inline-editor{display:grid;grid-template-columns:1fr 1fr 150px;gap:10px;align-items:start}
+.inline-editor{display:grid;grid-template-columns:1fr 1fr 165px;gap:10px;align-items:start}
 .inline-actions{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 .save-section{margin-top:26px;padding-top:16px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap}
 .scroll-buttons{position:fixed;right:18px;bottom:18px;display:none;flex-direction:column;gap:8px;z-index:150}
 .scroll-buttons.show{display:flex}
 .scroll-buttons button{width:42px;height:42px;border-radius:50%;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);font-size:18px}
 .scroll-buttons button:hover{transform:scale(1.06)}
-​
+
 /* badges importance */
 .imp-badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#fff;background:#8a94a6}
 .imp-badge.important{background:#e74c3c}
 .imp-badge.normal{background:#3498db}
 .imp-badge.pas-important{background:#95a5a6}
 .imp-badge.explication{background:#9b59b6}
-​
-/* ===== Étude ===== */
+
+/* ===== Étude & Modes modulables ===== */
 .study-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.study-head h2{font-size:24px}
+.study-head h2{font-size:24px;flex:1}
+.study-mode-tabs{display:inline-flex;background:var(--panel-muted);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px}
+.study-mode-tab{padding:6px 12px;border-radius:7px;font-size:13px;font-weight:600;color:var(--text-soft);transition:all .15s}
+.study-mode-tab.active{background:var(--primary);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .study-mode-indicator{background:var(--partial);color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700}
 .progress-bar{height:8px;background:var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px}
 .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--primary-2));transition:width .3s ease}
@@ -241,19 +276,34 @@ body.sidebar-collapsed .toggle-sidebar-btn{left:8px;transform:rotate(180deg)}
 .filter-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;border:2px solid var(--border);background:var(--panel);font-size:13px;font-weight:600;cursor:pointer}
 .filter-btn.important{border-color:#e74c3c}.filter-btn.normal{border-color:#3498db}.filter-btn.pas-important{border-color:#95a5a6}.filter-btn.explication{border-color:#9b59b6}
 .filter-btn .count{color:var(--text-soft);font-weight:500}
-.card-top-actions{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.card-top-actions{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
 .card-container{perspective:1200px;margin-bottom:18px}
 .card{position:relative;height:340px;cursor:pointer;transform-style:preserve-3d;transition:transform .55s}
 .card.flipped{transform:rotateY(180deg)}
 .no-flip-anim,.no-flip-anim .card-face{transition:none!important}
-.card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;padding:46px 34px 30px;overflow-y:auto;background:var(--card-bg);border:1px solid var(--border);border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;padding:46px 34px 30px;overflow-y:auto;background:var(--card-bg);border:1px solid var(--border);border-radius:calc(var(--radius) + 2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
 .card-back{transform:rotateY(180deg)}
-.card-text{font-size:22px;font-weight:500;text-align:center;width:100%;overflow-wrap:anywhere;max-height:100%}
+.card-text{font-size:var(--card-font-size);font-weight:500;text-align:center;width:100%;overflow-wrap:anywhere;max-height:100%}
 .card-text img{max-width:100%;height:auto;border-radius:8px;vertical-align:middle}
 .card-importance-header{position:absolute;top:12px;left:50%;transform:translateX(-50%)}
 .face-label{position:absolute;top:14px;left:16px;font-size:11px;font-weight:800;color:var(--text-soft);text-transform:uppercase}
+.tts-btn{position:absolute;top:10px;right:14px;width:32px;height:32px;border-radius:8px;background:var(--panel-muted);border:1px solid var(--border);font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+.tts-btn:hover{border-color:var(--primary);color:var(--primary)}
 .answer-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .answer-buttons .btn{padding:15px 10px;font-size:16px}
+
+/* Mode QCM & Mode Écrit */
+.quiz-box{background:var(--card-bg);border:1px solid var(--border);border-radius:calc(var(--radius) + 2px);padding:26px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.quiz-question{font-size:var(--card-font-size);font-weight:600;text-align:center;margin:16px 0 22px;overflow-wrap:anywhere}
+.quiz-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quiz-choice{padding:14px 16px;border:2px solid var(--border);border-radius:12px;background:var(--panel-muted);text-align:left;font-size:15px;transition:all .15s;overflow-wrap:anywhere}
+.quiz-choice:hover:not(:disabled){border-color:var(--primary);transform:translateY(-1px)}
+.quiz-choice.correct{border-color:var(--known);background:color-mix(in srgb,var(--known) 18%,var(--panel));font-weight:700}
+.quiz-choice.wrong{border-color:var(--unknown);background:color-mix(in srgb,var(--unknown) 16%,var(--panel))}
+.write-form{display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto}
+.write-input{width:100%;padding:14px;border:2px solid var(--border);border-radius:12px;background:var(--panel);font-size:16px}
+.write-feedback{padding:14px;border-radius:12px;background:var(--panel-muted);border:1px solid var(--border);font-size:14px}
+
 .stats{text-align:center;margin-top:12px;color:var(--text-soft);font-size:14px}
 .kbd-hint{text-align:center;font-size:12px;color:var(--text-soft);margin-top:4px}
 kbd{background:var(--panel-muted);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;font-family:inherit}
@@ -273,7 +323,7 @@ kbd{background:var(--panel-muted);border:1px solid var(--border);border-bottom-w
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 .empty-state{text-align:center;padding:40px;color:var(--text-soft)}
 .empty-state-icon{font-size:48px}
-​
+
 /* ===== Plein écran ===== */
 .fullscreen-mode{position:fixed;inset:0;z-index:5000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px;background:linear-gradient(135deg,var(--bg-gradient-from),var(--bg-gradient-to))}
 .fullscreen-mode.active{display:flex}
@@ -285,16 +335,16 @@ kbd{background:var(--panel-muted);border:1px solid var(--border);border-bottom-w
 .fullscreen-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s;cursor:pointer}
 .fullscreen-card.flipped{transform:rotateY(180deg)}
 .fullscreen-card .card-face{border-radius:22px;padding:60px}
-.fullscreen-card .card-text{font-size:30px}
+.fullscreen-card .card-text{font-size:calc(var(--card-font-size) + 8px)}
 .fullscreen-controls{display:grid;grid-template-columns:repeat(3,minmax(120px,220px));gap:14px}
-​
+
 /* ===== Modales ===== */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:3000;display:none;align-items:center;justify-content:center;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:3000;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.show{display:flex}
-.modal-content{background:var(--panel);color:var(--text);border-radius:16px;padding:26px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:fade .15s ease}
-.modal-content.wide{max-width:640px}
-.modal-content.xwide{max-width:860px}
-.modal-header{font-size:20px;font-weight:700;margin-bottom:18px}
+.modal-content{background:var(--panel);color:var(--text);border-radius:18px;padding:26px;width:100%;max-width:460px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:fade .15s ease;border:1px solid var(--border)}
+.modal-content.wide{max-width:660px}
+.modal-content.xwide{max-width:880px}
+.modal-header{font-size:20px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .input-group{margin-bottom:14px}
 .input-group label{display:block;font-weight:600;font-size:14px;margin-bottom:5px}
 .input-group input:focus,.input-group select:focus,.input-group textarea:focus{outline:none;border-color:var(--primary)}
@@ -309,7 +359,20 @@ kbd{background:var(--panel-muted);border:1px solid var(--border);border-bottom-w
 .danger-zone h4{color:var(--danger);margin-bottom:6px}
 .profile-course{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--panel-muted);cursor:pointer}
 .profile-course input{width:18px;height:18px}
-​
+
+/* Configurateur Modulable & Recherche Globale */
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mod-card{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel-muted);cursor:pointer;transition:border-color .15s}
+.mod-card:hover{border-color:var(--primary)}
+.mod-card input[type=checkbox]{width:18px;height:18px;margin-top:2px;accent-color:var(--primary)}
+.mod-card-title{font-weight:700;font-size:14px}
+.mod-card-desc{font-size:12px;color:var(--text-soft)}
+.global-search-results{max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.gs-item{padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel-muted);cursor:pointer;transition:border-color .15s}
+.gs-item:hover{border-color:var(--primary)}
+.gs-path{font-size:11px;font-weight:700;color:var(--primary);margin-bottom:4px}
+.gs-text{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* Thème */
 .theme-section{margin-bottom:16px;padding:14px;background:var(--panel-muted);border:1px solid var(--border);border-radius:12px}
 .theme-section-title{font-weight:700;margin-bottom:10px}
@@ -326,15 +389,15 @@ kbd{background:var(--panel-muted);border:1px solid var(--border);border-bottom-w
 .preview-element{padding:7px 12px;border-radius:6px;font-size:13px;font-weight:600}
 .theme-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .theme-actions .btn{flex:1 1 120px}
-​
+
 /* ===== Notification ===== */
 .notification{position:fixed;top:18px;right:18px;z-index:20000;max-width:360px;padding:12px 18px;border-radius:12px;color:#fff;font-weight:600;background:#334;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(-20px);opacity:0;pointer-events:none;transition:all .25s}
 .notification.show{transform:none;opacity:1}
 .notification.success{background:linear-gradient(135deg,#11998e,#2ecc71)}
 .notification.error{background:linear-gradient(135deg,#e74c3c,#ff6b6b)}
-​
+
 /* ===== Comparateur ===== */
-#comparatorModal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:4000;overflow:auto;display:none}
+#comparatorModal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:4000;overflow:auto;display:none}
 #comparatorModal.show{display:block}
 .comparator-container{background:#0b0c0f;color:#e8ecf3;min-height:100vh;padding:18px}
 .comparator-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#14161a;border:1px solid #23262d;border-radius:10px;margin-bottom:16px}
@@ -372,28 +435,27 @@ mark.focused,.del-ghost mark{box-shadow:inset 0 -.48em rgba(255,209,102,.9),0 0 
 .anchor-sup{display:inline-block;width:0;height:1em;border-left:2px solid rgba(255,92,92,.8);vertical-align:middle;margin:0 1px}
 #backToSelected{display:none;margin-bottom:12px}
 #backToSelected.visible{display:inline-block}
-​
+
 /* ===== Mode intégration (embed) ===== */
-body.embed .sidebar,body.embed .toggle-sidebar-btn,body.embed .app-header,body.embed .owner-only{display:none!important}
-body.embed .main-content{margin-left:0;padding:12px}
-​
+body.embed .sidebar,body.embed .toggle-sidebar-btn,body.embed .app-topbar,body.embed .owner-only{display:none!important}
+body.embed .main-content{margin-left:0;margin-right:0;padding:12px}
+
 /* ===== Responsive ===== */
 @media (max-width:1000px){.comparator-main{grid-template-columns:1fr}.comparator-aside{position:static}}
 @media (max-width:900px){
-  .main-content{margin-left:0;padding:60px 12px 80px}
-  .toggle-sidebar-btn{left:8px}
+  .main-content,body.sidebar-right .main-content{margin-left:0;margin-right:0;padding:66px 12px 80px}
+  .toggle-sidebar-btn{left:10px;right:auto;transform:rotate(180deg)}
   body:not(.sidebar-open) .sidebar{transform:translateX(-100%)}
-  body.sidebar-open .toggle-sidebar-btn{left:calc(var(--sidebar-w) + 8px)}
+  body.sidebar-right:not(.sidebar-open) .sidebar{transform:translateX(100%)}
+  body.sidebar-open .toggle-sidebar-btn{left:calc(var(--sidebar-w) + 8px);transform:none}
   body.sidebar-open .sidebar-backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:190}
-  .app-header{padding-left:36px}
+  .app-topbar{padding-left:44px}
   .container{padding:18px;border-radius:14px}
-  .add-card-grid,.inline-editor{grid-template-columns:1fr}
+  .add-card-grid,.inline-editor,.mod-grid,.quiz-choices{grid-template-columns:1fr}
   .card-preview{grid-template-columns:1fr}
-  .home-hero h1{font-size:30px}
+  .home-hero h1{font-size:28px}
   .card{height:300px}
-  .card-text{font-size:19px}
   .fullscreen-card .card-face{padding:36px 20px}
-  .fullscreen-card .card-text{font-size:22px}
   .fullscreen-controls{grid-template-columns:repeat(3,1fr);width:100%}
   .comp-controls{grid-template-columns:1fr}
 }
@@ -405,12 +467,12 @@ body.embed .main-content{margin-left:0;padding:12px}
 <div id="authPage" class="auth-page">
   <div class="auth-container">
     <div class="auth-header">
-      <h1>📚 Flashcards+</h1>
-      <p>Système d'apprentissage collaboratif</p>
+      <h1>📚 Flashcards+ Studio</h1>
+      <p>Logiciel de révision 100 % modulable &amp; local</p>
     </div>
     <div id="authError" class="auth-msg error" role="alert"></div>
     <div id="authSuccess" class="auth-msg success" role="status"></div>
-​
+
     <form id="loginForm" class="auth-form" onsubmit="event.preventDefault(); login();">
       <h2>Connexion</h2>
       <div class="auth-input-group">
@@ -425,7 +487,7 @@ body.embed .main-content{margin-left:0;padding:12px}
       <button type="button" class="guest-button" onclick="loginAsGuest()">👤 Continuer en tant qu'invité</button>
       <div class="auth-toggle">Pas encore de compte ? <a onclick="showRegister()">S'inscrire</a></div>
     </form>
-​
+
     <form id="registerForm" class="auth-form hidden" onsubmit="event.preventDefault(); register();">
       <h2>Inscription</h2>
       <div class="auth-input-group">
@@ -447,15 +509,15 @@ body.embed .main-content{margin-left:0;padding:12px}
       <button type="submit" class="btn btn-block">S'inscrire</button>
       <div class="auth-toggle">Déjà un compte ? <a onclick="showLogin()">Se connecter</a></div>
     </form>
-    <p class="auth-note">Les données sont enregistrées uniquement dans ce navigateur.</p>
+    <p class="auth-note">100 % hors-ligne : vos données restent privées dans ce navigateur.</p>
   </div>
 </div>
-​
+
 <!-- ========== APPLICATION ========== -->
 <div id="appContent">
-  <button class="toggle-sidebar-btn" id="toggleSidebarBtn" onclick="toggleSidebar()" title="Afficher / masquer le menu" aria-label="Afficher ou masquer le menu">◀</button>
+  <button class="toggle-sidebar-btn" id="toggleSidebarBtn" onclick="toggleSidebar()" title="Afficher / masquer le panneau latéral" aria-label="Afficher ou masquer le menu">◀</button>
   <div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
-​
+
   <aside class="sidebar" id="sidebar">
     <div class="user-section">
       <div class="user-info" onclick="openProfileSettings()" title="Paramètres du profil">
@@ -466,7 +528,7 @@ body.embed .main-content{margin-left:0;padding:12px}
         </div>
       </div>
       <label class="public-toggle"><input type="checkbox" id="publicProfileToggle" onchange="togglePublicProfile()"> Profil public</label>
-      <div class="user-search">
+      <div class="user-search" data-module="social">
         <input type="search" id="userSearchInput" placeholder="🔍 Rechercher un utilisateur…" oninput="searchUsers()" autocomplete="off">
         <div class="user-search-results" id="userSearchResults"></div>
       </div>
@@ -474,11 +536,12 @@ body.embed .main-content{margin-left:0;padding:12px}
       <button class="btn btn-ghost btn-sm" onclick="logout()">Déconnexion</button>
     </div>
     <nav class="sidebar-nav">
-      <div class="nav-item active" id="navHome" onclick="goHome()"><span>🏠</span><span>Accueil</span></div>
+      <div class="nav-item active" id="navHome" onclick="goHome()"><span>🏠</span><span>Tableau de bord</span></div>
+      <div class="nav-item" data-module="globalSearch" onclick="openGlobalSearch()"><span>🔎</span><span>Recherche globale <kbd style="margin-left:auto">Ctrl+K</kbd></span></div>
     </nav>
     <div class="folder-section">
       <div class="folder-section-header">
-        <h3>Organisation</h3>
+        <h3>Bibliothèque</h3>
         <div class="folder-section-buttons">
           <button class="mini-btn accent" onclick="showNewCategoryModal()" title="Nouvelle catégorie">📁 +</button>
           <button class="mini-btn" onclick="showNewFolderModal()" title="Nouveau cours">📖 +</button>
@@ -487,34 +550,59 @@ body.embed .main-content{margin-left:0;padding:12px}
       <div id="categoryList"></div>
     </div>
   </aside>
-​
+
   <main class="main-content" id="mainContent">
-    <div class="app-header">
-      <button class="btn btn-accent btn-sm" onclick="openComparator()">🔍 Comparateur de texte</button>
-      <button class="btn btn-accent btn-sm" onclick="openThemeModal()">🎨 Thème</button>
-    </div>
-​
+    <!-- Barre d'outils modulable -->
+    <header class="app-topbar">
+      <div class="topbar-brand">
+        <span>📚 Flashcards+</span>
+        <span class="badge-ver">Studio</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" data-module="globalSearch" onclick="openGlobalSearch()" title="Rechercher partout (Ctrl+K)">🔎 Rechercher</button>
+        <button class="btn btn-accent btn-sm" data-module="comparator" onclick="openComparator()">🔍 Comparateur</button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleQuickDark()" id="btnQuickDark" title="Basculer Clair / Sombre">🌙</button>
+        <button class="btn btn-ghost btn-sm" onclick="openWorkspaceModal()" title="Configurer les modules et l'interface">🧩 Modules</button>
+        <button class="btn btn-sm" onclick="openThemeModal()">🎨 Thème</button>
+      </div>
+    </header>
+
     <!-- Accueil -->
     <section id="homePage" class="page active">
       <div class="container">
-        <div class="home-hero"><h1>Bienvenue<span id="welcomeName"></span> ! 👋</h1><p>Apprends efficacement avec ton système de flashcards.</p></div>
-        <div class="stats-grid">
+        <div class="home-hero"><h1>Bienvenue<span id="welcomeName"></span> ! 👋</h1><p>Ton espace de travail personnel, modulable à 100 % selon ta méthode.</p></div>
+
+        <div class="stats-grid" id="homeWidgetStats">
           <div class="stat-card"><div class="stat-card-value" id="totalCourses">0</div><div class="stat-card-label">Cours créés</div></div>
           <div class="stat-card"><div class="stat-card-value" id="totalLists">0</div><div class="stat-card-label">Listes</div></div>
           <div class="stat-card"><div class="stat-card-value" id="totalCards">0</div><div class="stat-card-label">Cartes totales</div></div>
           <div class="stat-card"><div class="stat-card-value" id="totalToReview">0</div><div class="stat-card-label">Cartes à revoir</div></div>
         </div>
-        <div class="quick-actions">
+
+        <div class="mastery-widget" id="homeWidgetMastery">
+          <div class="mastery-header">
+            <span>📊 Maîtrise globale de ta bibliothèque</span>
+            <span id="masterySummary">0 % maîtrisé</span>
+          </div>
+          <div class="mastery-bar">
+            <span class="mp-known" id="globalBarKnown" style="width:0%"></span>
+            <span class="mp-partial" id="globalBarPartial" style="width:0%"></span>
+            <span class="mp-unknown" id="globalBarUnknown" style="width:0%"></span>
+          </div>
+        </div>
+
+        <div class="quick-actions" id="homeWidgetActions">
           <button class="btn" onclick="showNewFolderModal()">➕ Créer un cours</button>
           <button class="btn btn-accent" onclick="importCards()">📥 Importer / Restaurer (JSON)</button>
           <button class="btn btn-accent" onclick="showImportTextModal()">📋 Importer Texte / Quizlet</button>
           <button class="btn btn-pink" onclick="exportAll()">📦 Exporter tout</button>
         </div>
+
         <h2 class="section-title">Mes catégories</h2>
         <div class="course-list" id="courseList"></div>
       </div>
     </section>
-​
+
     <!-- Catégorie -->
     <section id="categoryPage" class="page">
       <div class="container">
@@ -528,7 +616,7 @@ body.embed .main-content{margin-left:0;padding:12px}
         <div class="quick-actions owner-only"><button class="btn" onclick="showNewFolderModal()">➕ Nouveau cours dans cette catégorie</button></div>
       </div>
     </section>
-​
+
     <!-- Listes d'un cours -->
     <section id="listsPage" class="page">
       <div class="container">
@@ -543,7 +631,7 @@ body.embed .main-content{margin-left:0;padding:12px}
         <button class="btn btn-block owner-only" onclick="showNewListModal()">➕ Créer une nouvelle liste</button>
       </div>
     </section>
-​
+
     <!-- Gestion des cartes -->
     <section id="managePage" class="page">
       <div class="container">
@@ -552,15 +640,15 @@ body.embed .main-content{margin-left:0;padding:12px}
           <h2 id="manageTitle">Gérer les cartes</h2>
           <button class="btn btn-sm" onclick="startStudyFromManage()">📖 Réviser cette liste</button>
         </div>
-​
+
         <h3 style="margin:14px 0 10px;font-size:16px">Ajouter une carte</h3>
         <div class="add-card-grid">
           <div>
-            <div class="field-label"><span class="num">1</span> TERME</div>
+            <div class="field-label"><span class="num">1</span> TERME / QUESTION</div>
             <div class="editor-content" id="newQuestion" contenteditable="true" data-placeholder="Question / terme…"></div>
           </div>
           <div>
-            <div class="field-label"><span class="num">2</span> DÉFINITION</div>
+            <div class="field-label"><span class="num">2</span> DÉFINITION / RÉPONSE</div>
             <div class="editor-content" id="newAnswer" contenteditable="true" data-placeholder="Réponse / définition…"></div>
           </div>
           <div id="addFormatPanel"></div>
@@ -569,7 +657,7 @@ body.embed .main-content{margin-left:0;padding:12px}
           <button class="btn" onclick="addCard()">➕ Ajouter la carte</button>
           <span class="hint"><kbd>Ctrl</kbd> + <kbd>Entrée</kbd> pour ajouter • « - » en début de ligne = puce</span>
         </div>
-​
+
         <div class="manage-section">
           <h3>📋 Cartes existantes (<span id="cardCount">0</span>) <span class="grow"></span>
             <input type="search" class="search-input" id="cardSearch" placeholder="🔍 Filtrer les cartes…" oninput="loadManagePage()">
@@ -577,7 +665,7 @@ body.embed .main-content{margin-left:0;padding:12px}
           <p class="hint" style="margin-bottom:8px">Glisse ≡ pour réorganiser les cartes.</p>
           <div class="cards-list" id="cardsList"></div>
         </div>
-​
+
         <div class="save-section">
           <button class="btn btn-pink btn-sm" onclick="exportCards()">📤 Exporter la liste</button>
           <button class="btn btn-sm" onclick="importCards()">📥 Importer (JSON)</button>
@@ -586,59 +674,103 @@ body.embed .main-content{margin-left:0;padding:12px}
         </div>
       </div>
     </section>
-​
+
     <!-- Étude -->
     <section id="studyPage" class="page">
       <div class="container">
         <div class="breadcrumb"><a onclick="backToLists()">← Retour aux listes</a></div>
         <div class="study-head">
           <h2 id="studyTitle">Liste</h2>
+          <div class="study-mode-tabs" id="studyModeTabs" data-module="quizModes">
+            <button class="study-mode-tab active" data-mode="flashcard" onclick="setStudyMode('flashcard')">🃏 Cartes</button>
+            <button class="study-mode-tab" data-mode="qcm" onclick="setStudyMode('qcm')">🎯 QCM</button>
+            <button class="study-mode-tab" data-mode="write" onclick="setStudyMode('write')">✍️ Écrit</button>
+          </div>
           <span id="studyModeIndicator" class="study-mode-indicator hidden">🔄 Mode révision</span>
         </div>
         <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-​
+
         <details class="review-options" id="importanceFilterUI">
-          <summary>🎯 Filtrer par importance</summary>
+          <summary>⚙️ Options de session &amp; filtres</summary>
           <div class="filter-buttons">
             <label class="filter-btn important"><input type="checkbox" id="filterImpImportant" checked> Important <span id="countImpImportant" class="count">(0)</span></label>
             <label class="filter-btn normal"><input type="checkbox" id="filterImpNormal" checked> Normal <span id="countImpNormal" class="count">(0)</span></label>
             <label class="filter-btn pas-important"><input type="checkbox" id="filterImpPasImportant" checked> Pas important <span id="countImpPasImportant" class="count">(0)</span></label>
             <label class="filter-btn explication"><input type="checkbox" id="filterImpExplication" checked> Explication <span id="countImpExplication" class="count">(0)</span></label>
             <button class="btn btn-accent btn-sm" onclick="applyImportanceFilter()">Appliquer</button>
-            <label class="filter-btn"><input type="checkbox" id="shuffleToggle"> 🔀 Mélanger</label>
+            <label class="filter-btn"><input type="checkbox" id="shuffleToggle" onchange="loadStudyPage()"> 🔀 Mélanger</label>
+            <label class="filter-btn" data-module="reverseCards"><input type="checkbox" id="reverseToggle" onchange="showCard()"> 🔄 Inverser Recto/Verso</label>
           </div>
         </details>
-​
+
         <div id="cardSection">
           <div class="card-top-actions">
             <button class="btn btn-ghost btn-sm owner-only" id="btnEditCurrent" onclick="editCurrentCard()">✏️ Éditer</button>
-            <button class="btn btn-ghost btn-sm" onclick="openFullscreenStudy()">⛶ Plein écran</button>
+            <button class="btn btn-ghost btn-sm" id="btnFullscreen" onclick="openFullscreenStudy()">⛶ Plein écran</button>
             <button class="btn btn-ghost btn-sm" id="btnPrevStudy" onclick="goToPreviousCardUndo()" title="Annuler la dernière réponse">⟵ Précédente</button>
           </div>
-          <div class="card-container">
-            <div class="card" id="flashcard" onclick="flipCard()" role="button" tabindex="0" aria-label="Retourner la carte">
-              <div class="card-face card-front">
-                <span class="face-label">Question</span>
-                <div class="card-importance-header"><span class="imp-badge" id="importanceBadge"></span></div>
-                <div class="card-text" id="question"></div>
-              </div>
-              <div class="card-face card-back">
-                <span class="face-label">Réponse</span>
-                <div class="card-text" id="answer"></div>
+
+          <!-- Vue Flashcard 3D -->
+          <div id="flashcardView">
+            <div class="card-container">
+              <div class="card" id="flashcard" onclick="flipCard()" role="button" tabindex="0" aria-label="Retourner la carte">
+                <div class="card-face card-front">
+                  <span class="face-label" id="frontFaceLabel">Question</span>
+                  <div class="card-importance-header"><span class="imp-badge" id="importanceBadge"></span></div>
+                  <button class="tts-btn" data-module="tts" type="button" onclick="event.stopPropagation(); speakCardSide('front')" title="Écouter">🔊</button>
+                  <div class="card-text" id="question"></div>
+                </div>
+                <div class="card-face card-back">
+                  <span class="face-label" id="backFaceLabel">Réponse</span>
+                  <button class="tts-btn" data-module="tts" type="button" onclick="event.stopPropagation(); speakCardSide('back')" title="Écouter">🔊</button>
+                  <div class="card-text" id="answer"></div>
+                </div>
               </div>
             </div>
+            <div class="answer-buttons">
+              <button class="btn btn-accent" onclick="answer('known')">✓ Connu</button>
+              <button class="btn btn-warm" onclick="answer('partial')">~ Partiellement</button>
+              <button class="btn btn-danger" onclick="answer('unknown')">✗ Pas connu</button>
+            </div>
           </div>
-          <div class="answer-buttons">
-            <button class="btn btn-accent" onclick="answer('known')">✓ Connu</button>
-            <button class="btn btn-warm" onclick="answer('partial')">~ Partiellement</button>
-            <button class="btn btn-danger" onclick="answer('unknown')">✗ Pas connu</button>
+
+          <!-- Vue QCM -->
+          <div id="qcmView" class="hidden">
+            <div class="quiz-box">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="imp-badge" id="qcmImportanceBadge"></span>
+                <button class="tts-btn" style="position:static" data-module="tts" type="button" onclick="speakCardSide('front')" title="Écouter">🔊</button>
+              </div>
+              <div class="quiz-question" id="qcmQuestion"></div>
+              <div class="quiz-choices" id="qcmChoices"></div>
+            </div>
           </div>
+
+          <!-- Vue Réponse Écrite -->
+          <div id="writeView" class="hidden">
+            <div class="quiz-box">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="imp-badge" id="writeImportanceBadge"></span>
+                <button class="tts-btn" style="position:static" data-module="tts" type="button" onclick="speakCardSide('front')" title="Écouter">🔊</button>
+              </div>
+              <div class="quiz-question" id="writeQuestion"></div>
+              <form class="write-form" onsubmit="event.preventDefault(); checkWrittenAnswer();">
+                <input type="text" id="writeInput" class="write-input" placeholder="Tape ta réponse ici…" autocomplete="off">
+                <div style="display:flex;gap:10px">
+                  <button type="submit" class="btn" id="btnCheckWrite" style="flex:1">Vérifier la réponse</button>
+                  <button type="button" class="btn btn-ghost" onclick="revealWrittenAnswer()">Voir la réponse</button>
+                </div>
+                <div id="writeFeedback" class="write-feedback hidden"></div>
+              </form>
+            </div>
+          </div>
+
           <div class="stats" id="stats"></div>
           <div class="kbd-hint"><kbd>Espace</kbd> retourner • <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> répondre • <kbd>←</kbd> précédente • <kbd>F</kbd> plein écran</div>
         </div>
-​
+
         <div id="emptyState" class="empty-state hidden"><div class="empty-state-icon">📝</div><h3 id="emptyStateText">Aucune carte</h3></div>
-​
+
         <div id="endSection" class="hidden">
           <div class="end-message">
             <h2>🎉 Session terminée !</h2>
@@ -667,13 +799,88 @@ body.embed .main-content{margin-left:0;padding:12px}
     </section>
   </main>
 </div>
-​
+
 <!-- ========== INPUTS FICHIERS ========== -->
 <input type="file" id="fileInput" accept=".json,application/json" class="hidden">
 <input type="file" id="imageInput" accept="image/*" class="hidden">
 <input type="file" id="avatarInput" accept="image/*" class="hidden">
-​
+
 <!-- ========== MODALES ========== -->
+<!-- Configurateur Modulable -->
+<div class="modal" id="workspaceModal">
+  <div class="modal-content wide">
+    <div class="modal-header">
+      <span>🧩 Logiciel 100 % Modulable</span>
+      <button class="icon-btn" onclick="closeModal('workspaceModal')">✕</button>
+    </div>
+
+    <div class="theme-section">
+      <div class="theme-section-title">1. Modules fonctionnels (activer / désactiver)</div>
+      <div class="mod-grid" id="modulesToggleGrid"></div>
+    </div>
+
+    <div class="theme-section">
+      <div class="theme-section-title">2. Disposition &amp; Ergonomie de l'interface</div>
+      <div class="row" style="margin-bottom:10px">
+        <div class="input-group" style="margin:0">
+          <label for="wsSidebarPos">Position de la barre latérale</label>
+          <select id="wsSidebarPos" onchange="updateWorkspaceSetting('sidebarPos', this.value)">
+            <option value="left">Gauche (classique)</option>
+            <option value="right">Droite</option>
+            <option value="collapsed">Masquée par défaut</option>
+          </select>
+        </div>
+        <div class="input-group" style="margin:0">
+          <label for="wsDensity">Densité de l'espace</label>
+          <select id="wsDensity" onchange="updateWorkspaceSetting('density', this.value)">
+            <option value="compact">Compacte (plus d'infos)</option>
+            <option value="comfortable">Confortable (standard)</option>
+            <option value="spacious">Spacieuse (aérée)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="input-group" style="margin:0">
+          <label for="wsFont">Typographie</label>
+          <select id="wsFont" onchange="updateWorkspaceSetting('font', this.value)">
+            <option value="sans">Moderne (Sans-serif)</option>
+            <option value="serif">Académique (Serif)</option>
+            <option value="mono">Technique (Monospace)</option>
+          </select>
+        </div>
+        <div class="input-group" style="margin:0">
+          <label for="wsCardFontSize">Taille du texte des cartes : <span id="wsCardFontSizeVal">22px</span></label>
+          <input type="range" id="wsCardFontSize" min="16" max="34" value="22" oninput="updateWorkspaceSetting('cardFontSize', Number(this.value))" style="width:100%;margin-top:8px">
+        </div>
+      </div>
+    </div>
+
+    <div class="theme-section">
+      <div class="theme-section-title">3. Blocs visibles sur le Tableau de bord</div>
+      <div class="mod-grid" id="homeWidgetsGrid"></div>
+    </div>
+
+    <div class="modal-buttons">
+      <button class="btn btn-ghost" onclick="resetWorkspaceConfig()">🔄 Réinitialiser</button>
+      <button class="btn" onclick="closeModal('workspaceModal')">✓ Terminer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Recherche Globale Ctrl+K -->
+<div class="modal" id="globalSearchModal">
+  <div class="modal-content wide">
+    <div class="modal-header">
+      <span>🔎 Recherche globale dans vos fiches</span>
+      <button class="icon-btn" onclick="closeModal('globalSearchModal')">✕</button>
+    </div>
+    <div class="input-group" style="margin-bottom:0">
+      <input type="text" id="globalSearchInput" placeholder="Tape un mot-clé, un terme ou une définition…" oninput="runGlobalSearch()">
+    </div>
+    <div class="global-search-results" id="globalSearchResults"></div>
+  </div>
+</div>
+
 <div class="modal" id="newCategoryModal" data-submit="createCategory">
   <div class="modal-content">
     <div class="modal-header">Nouvelle catégorie</div>
@@ -681,7 +888,7 @@ body.embed .main-content{margin-left:0;padding:12px}
     <div class="modal-buttons"><button class="btn btn-ghost" onclick="closeModal('newCategoryModal')">Annuler</button><button class="btn" onclick="createCategory()">Créer</button></div>
   </div>
 </div>
-​
+
 <div class="modal" id="newFolderModal" data-submit="createFolder">
   <div class="modal-content">
     <div class="modal-header">Nouveau cours</div>
@@ -691,7 +898,7 @@ body.embed .main-content{margin-left:0;padding:12px}
     <div class="modal-buttons"><button class="btn btn-ghost" onclick="closeModal('newFolderModal')">Annuler</button><button class="btn" onclick="createFolder()">Créer</button></div>
   </div>
 </div>
-​
+
 <div class="modal" id="newListModal" data-submit="createList">
   <div class="modal-content">
     <div class="modal-header">Nouvelle liste</div>
@@ -699,7 +906,7 @@ body.embed .main-content{margin-left:0;padding:12px}
     <div class="modal-buttons"><button class="btn btn-ghost" onclick="closeModal('newListModal')">Annuler</button><button class="btn" onclick="createList()">Créer</button></div>
   </div>
 </div>
-​
+
 <div class="modal" id="renameModal" data-submit="confirmRename">
   <div class="modal-content">
     <div class="modal-header" id="renameModalTitle">Renommer</div>
@@ -707,7 +914,7 @@ body.embed .main-content{margin-left:0;padding:12px}
     <div class="modal-buttons"><button class="btn btn-ghost" onclick="closeModal('renameModal')">Annuler</button><button class="btn" onclick="confirmRename()">Renommer</button></div>
   </div>
 </div>
-​
+
 <div class="modal" id="moveListModal" data-submit="moveList">
   <div class="modal-content">
     <div class="modal-header">Déplacer la liste</div>
@@ -716,7 +923,7 @@ body.embed .main-content{margin-left:0;padding:12px}
     <div class="modal-buttons"><button class="btn btn-ghost" onclick="closeModal('moveListModal')">Annuler</button><button class="btn" onclick="moveList()">Déplacer</button></div>
   </div>
 </div>
-​
+
 <div class="modal" id="editCardModal">
   <div class="modal-content xwide">
     <div class="modal-header">✏️ Modifier la carte</div>
@@ -728,7 +935,7 @@ body.embed .main-content{margin-left:0;padding:12px}
     <div class="modal-buttons"><button class="btn btn-ghost" onclick="closeModal('editCardModal')">Annuler</button><button class="btn" onclick="saveCardFromModal()">💾 Enregistrer</button></div>
   </div>
 </div>
-​
+
 <div class="modal" id="importTextModal">
   <div class="modal-content wide">
     <div class="modal-header">Importer depuis Texte / Quizlet / CSV</div>
@@ -765,10 +972,10 @@ body.embed .main-content{margin-left:0;padding:12px}
     <div class="modal-buttons"><button class="btn btn-ghost" onclick="closeModal('importTextModal')">Annuler</button><button class="btn" onclick="performTextImport()">Importer les cartes</button></div>
   </div>
 </div>
-​
+
 <div class="modal" id="userProfileModal">
   <div class="modal-content wide">
-    <div class="modal-header" style="display:flex;align-items:center;gap:14px">
+    <div class="modal-header" style="justify-content:flex-start;gap:14px">
       <div class="user-avatar" id="profileAvatar">U</div>
       <div><div id="profileUsername">Utilisateur</div><div id="profileInfo" class="hint">Membre</div></div>
     </div>
@@ -778,7 +985,7 @@ body.embed .main-content{margin-left:0;padding:12px}
     <div class="modal-buttons"><button class="btn btn-ghost" onclick="closeModal('userProfileModal')">Fermer</button><button class="btn" onclick="importFromUser()">📥 Importer la sélection</button></div>
   </div>
 </div>
-​
+
 <div class="modal" id="profileSettingsModal">
   <div class="modal-content">
     <div class="modal-header">👤 Paramètres du profil</div>
@@ -802,7 +1009,7 @@ body.embed .main-content{margin-left:0;padding:12px}
     </div>
   </div>
 </div>
-​
+
 <div class="modal" id="themeModal">
   <div class="modal-content xwide">
     <div class="modal-header">🎨 Personnaliser le thème</div>
@@ -831,7 +1038,7 @@ body.embed .main-content{margin-left:0;padding:12px}
     </div>
   </div>
 </div>
-​
+
 <!-- Comparateur -->
 <div id="comparatorModal" role="dialog" aria-label="Comparateur de texte">
   <div class="comparator-container">
@@ -871,7 +1078,7 @@ body.embed .main-content{margin-left:0;padding:12px}
     </div>
   </div>
 </div>
-​
+
 <!-- Plein écran -->
 <div id="fullscreenMode" class="fullscreen-mode">
   <div class="fullscreen-top">
@@ -882,11 +1089,11 @@ body.embed .main-content{margin-left:0;padding:12px}
   <div class="fullscreen-card-container">
     <div class="fullscreen-card" id="fullscreenCard" onclick="flipFullscreenCard()">
       <div class="card-face card-front">
-        <span class="face-label">Question</span>
+        <span class="face-label" id="fsFrontLabel">Question</span>
         <div class="card-importance-header"><span class="imp-badge" id="fullscreenImportanceBadge"></span></div>
         <div class="card-text" id="fullscreenQuestion"></div>
       </div>
-      <div class="card-face card-back"><span class="face-label">Réponse</span><div class="card-text" id="fullscreenAnswer"></div></div>
+      <div class="card-face card-back"><span class="face-label" id="fsBackLabel">Réponse</span><div class="card-text" id="fullscreenAnswer"></div></div>
     </div>
   </div>
   <div class="fullscreen-controls">
@@ -895,33 +1102,32 @@ body.embed .main-content{margin-left:0;padding:12px}
     <button class="btn btn-danger" onclick="answer('unknown')">✗ Inconnu</button>
   </div>
 </div>
-​
+
 <div class="scroll-buttons" id="scrollButtons">
   <button onclick="goToFirstCard()" title="Première carte">⬆️</button>
   <button onclick="goToLastCard()" title="Dernière carte">⬇️</button>
 </div>
-​
+
 <div id="notification" class="notification" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/diff@5.2.0/dist/diff.min.js" defer></script>
 <script>
 'use strict';
 /* =====================================================================
-   Flashcards+ — application 100 % locale (localStorage)
-   Clés de stockage conservées pour rester compatible avec les données
-   existantes : flashcards_users, current_user, flashcards_results_<user>,
-   flashcards_open_<user>, flashcards_theme_<user>.
+   Flashcards+ Studio — Logiciel 100 % modulable & local (localStorage)
+   Rétrocompatible avec toutes les données existantes.
    ===================================================================== */
-​
-// ====== STOCKAGE ======
+
+// ====== 1. MODULE DE STOCKAGE ======
 const KEYS = {
   users: 'flashcards_users',
   current: 'current_user',
   results: u => `flashcards_results_${u}`,
   open: u => `flashcards_open_${u}`,
   theme: u => `flashcards_theme_${u}`,
+  workspace: u => `flashcards_workspace_${u}`,
 };
 const IMPORTANCES = ['important', 'normal', 'pas important', 'explication'];
-​
+
 const store = {
   get(key, fallback) {
     try {
@@ -941,11 +1147,11 @@ const store = {
   },
   del(key) { try { localStorage.removeItem(key); } catch (e) {} },
 };
-​
-// ====== ÉTAT GLOBAL ======
+
+// ====== 2. ÉTAT GLOBAL ======
 let allUsers = {};
-let currentUser = null;      // référence vers allUsers[username]
-let categories = {};         // référence vers currentUser.folders
+let currentUser = null;
+let categories = {};
 let results = {};
 let openCategories = {};
 let currentCategory = null;
@@ -954,12 +1160,145 @@ let currentList = null;
 let currentPage = 'home';
 let importanceFilter = [...IMPORTANCES];
 let embedMode = false;
-​
-// ====== UTILITAIRES ======
+
+// ====== 3. MODULE DE MODULARITÉ (WORKSPACE ENGINE) ======
+const AVAILABLE_MODULES = [
+  { id: 'comparator', title: '🔍 Comparateur de texte', desc: 'Compare deux versions de texte avec surlignage des différences.', default: true },
+  { id: 'quizModes', title: '🎯 Modes QCM & Réponse écrite', desc: 'Ajoute les modes QCM automatique et saisie écrite en révision.', default: true },
+  { id: 'tts', title: '🔊 Synthèse vocale (Audio)', desc: 'Bouton de lecture audio sur le recto et le verso des cartes.', default: true },
+  { id: 'globalSearch', title: '🔎 Recherche globale (Ctrl+K)', desc: 'Recherche instantanée parmi toutes les cartes et cours.', default: true },
+  { id: 'reverseCards', title: '🔄 Inversion Recto / Verso', desc: 'Permet de réviser de la définition vers le terme.', default: true },
+  { id: 'social', title: '👥 Profils & Partage local', desc: 'Recherche d’utilisateurs publics et import de cours partagés.', default: true },
+];
+
+const HOME_WIDGETS = [
+  { id: 'stats', title: '📊 Compteurs généraux', desc: 'Cours, listes, cartes totales et cartes à revoir.', default: true },
+  { id: 'mastery', title: '📈 Barre de maîtrise globale', desc: 'Pourcentage global de cartes connues / partielles / inconnues.', default: true },
+  { id: 'actions', title: '⚡ Actions rapides', desc: 'Boutons Créer un cours, Importer et Exporter tout.', default: true },
+];
+
+const DEFAULT_WORKSPACE = () => ({
+  modules: Object.fromEntries(AVAILABLE_MODULES.map(m => [m.id, m.default])),
+  widgets: Object.fromEntries(HOME_WIDGETS.map(w => [w.id, w.default])),
+  sidebarPos: 'left',
+  density: 'comfortable',
+  font: 'sans',
+  cardFontSize: 22,
+});
+
+let workspace = DEFAULT_WORKSPACE();
+
+function loadWorkspace() {
+  const saved = currentUser ? store.get(KEYS.workspace(currentUser.username), null) : null;
+  const def = DEFAULT_WORKSPACE();
+  workspace = saved ? {
+    ...def,
+    ...saved,
+    modules: { ...def.modules, ...(saved.modules || {}) },
+    widgets: { ...def.widgets, ...(saved.widgets || {}) },
+  } : def;
+  applyWorkspaceConfig();
+}
+
+function saveWorkspace() {
+  if (currentUser && !embedMode) store.set(KEYS.workspace(currentUser.username), workspace);
+  applyWorkspaceConfig();
+}
+
+function applyWorkspaceConfig() {
+  // Position de la sidebar
+  document.body.classList.toggle('sidebar-right', workspace.sidebarPos === 'right');
+  if (workspace.sidebarPos === 'collapsed') document.body.classList.add('sidebar-collapsed');
+  else if (currentPage) document.body.classList.remove('sidebar-collapsed');
+
+  // Densité & police
+  document.body.classList.remove('density-compact', 'density-spacious', 'font-serif', 'font-mono');
+  if (workspace.density === 'compact') document.body.classList.add('density-compact');
+  if (workspace.density === 'spacious') document.body.classList.add('density-spacious');
+  if (workspace.font === 'serif') document.body.classList.add('font-serif');
+  if (workspace.font === 'mono') document.body.classList.add('font-mono');
+
+  // Taille police cartes
+  setVar('--card-font-size', (workspace.cardFontSize || 22) + 'px');
+
+  // Affichage conditionnel des modules
+  document.querySelectorAll('[data-module]').forEach(el => {
+    const mod = el.dataset.module;
+    el.classList.toggle('hidden', workspace.modules[mod] === false);
+  });
+
+  // Si mode QCM/Écrit désactivé, revenir en mode flashcard
+  if (workspace.modules.quizModes === false && study.mode !== 'flashcard') {
+    setStudyMode('flashcard');
+  }
+
+  // Widgets accueil
+  $id('homeWidgetStats')?.classList.toggle('hidden', workspace.widgets.stats === false);
+  $id('homeWidgetMastery')?.classList.toggle('hidden', workspace.widgets.mastery === false);
+  $id('homeWidgetActions')?.classList.toggle('hidden', workspace.widgets.actions === false);
+}
+
+function openWorkspaceModal() {
+  const modGrid = $id('modulesToggleGrid');
+  modGrid.innerHTML = AVAILABLE_MODULES.map(m => `
+    <label class="mod-card">
+      <input type="checkbox" ${workspace.modules[m.id] !== false ? 'checked' : ''} onchange="toggleWorkspaceModule('${m.id}', this.checked)">
+      <div>
+        <div class="mod-card-title">${m.title}</div>
+        <div class="mod-card-desc">${m.desc}</div>
+      </div>
+    </label>
+  `).join('');
+
+  const widGrid = $id('homeWidgetsGrid');
+  widGrid.innerHTML = HOME_WIDGETS.map(w => `
+    <label class="mod-card">
+      <input type="checkbox" ${workspace.widgets[w.id] !== false ? 'checked' : ''} onchange="toggleWorkspaceWidget('${w.id}', this.checked)">
+      <div>
+        <div class="mod-card-title">${w.title}</div>
+        <div class="mod-card-desc">${w.desc}</div>
+      </div>
+    </label>
+  `).join('');
+
+  $id('wsSidebarPos').value = workspace.sidebarPos;
+  $id('wsDensity').value = workspace.density;
+  $id('wsFont').value = workspace.font;
+  $id('wsCardFontSize').value = workspace.cardFontSize;
+  $id('wsCardFontSizeVal').textContent = workspace.cardFontSize + 'px';
+  openModal('workspaceModal');
+}
+
+function toggleWorkspaceModule(id, enabled) {
+  workspace.modules[id] = enabled;
+  saveWorkspace();
+}
+function toggleWorkspaceWidget(id, enabled) {
+  workspace.widgets[id] = enabled;
+  saveWorkspace();
+}
+function updateWorkspaceSetting(key, value) {
+  workspace[key] = value;
+  if (key === 'cardFontSize') $id('wsCardFontSizeVal').textContent = value + 'px';
+  saveWorkspace();
+}
+function resetWorkspaceConfig() {
+  workspace = DEFAULT_WORKSPACE();
+  saveWorkspace();
+  openWorkspaceModal();
+  showNotification('Configuration par défaut rétablie ✓', 'success');
+}
+
+// ====== 4. UTILITAIRES ======
 const $id = id => document.getElementById(id);
-​
+
 function escapeHtml(text) {
   return String(text ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+}
+function stripHtml(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html || '';
+  return (d.textContent || d.innerText || '').trim();
 }
 function plural(n, word) { return `${n} ${word}${n > 1 ? 's' : ''}`; }
 function normalizeImportance(v) {
@@ -975,7 +1314,6 @@ function isEmptyHtml(html) {
 function textToHtml(t) { return escapeHtml(t).replace(/\r?\n/g, '<br>'); }
 function sortNames(names) { return [...names].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base', numeric: true })); }
 function countCards(obj) {
-  // obj = catégorie (cours -> listes) ou cours (listes)
   let n = 0;
   Object.values(obj || {}).forEach(v => {
     if (Array.isArray(v)) n += v.length; else n += countCards(v);
@@ -986,7 +1324,6 @@ function getCards(cat = currentCategory, folder = currentFolder, list = currentL
   const arr = categories?.[cat]?.[folder]?.[list];
   return Array.isArray(arr) ? arr : null;
 }
-/** Renomme une clé d'objet en conservant l'ordre des clés. */
 function renameKey(obj, oldKey, newKey) {
   if (!obj || !(oldKey in obj) || oldKey === newKey) return obj;
   const entries = Object.entries(obj).map(([k, v]) => [k === oldKey ? newKey : k, v]);
@@ -1020,8 +1357,7 @@ async function copyText(text) {
     const ok = document.execCommand('copy'); ta.remove(); return ok;
   }
 }
-​
-/** Nettoie du HTML (collage, import, partage) : garde la mise en forme, retire scripts & handlers. */
+
 const ALLOWED_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'BR', 'P', 'DIV', 'SPAN', 'FONT', 'IMG', 'UL', 'OL', 'LI', 'SUB', 'SUP', 'MARK', 'A', 'H1', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'CODE', 'PRE', 'TABLE', 'TBODY', 'THEAD', 'TR', 'TD', 'TH']);
 const ALLOWED_CSS = ['color', 'background-color', 'font-weight', 'font-style', 'text-decoration', 'text-decoration-line', 'text-align', 'max-width', 'height', 'width', 'border-radius'];
 function sanitizeHtml(html) {
@@ -1061,7 +1397,7 @@ function sanitizeHtml(html) {
   })(root);
   return root.innerHTML;
 }
-​
+
 // ====== NOTIFICATIONS ======
 let notifTimer = null;
 function showNotification(message, type = 'info', duration = 3000) {
@@ -1072,7 +1408,7 @@ function showNotification(message, type = 'info', duration = 3000) {
   clearTimeout(notifTimer);
   notifTimer = setTimeout(() => n.classList.remove('show'), duration);
 }
-​
+
 // ====== MODALES ======
 function openModal(id, focusId) {
   const m = $id(id);
@@ -1085,20 +1421,21 @@ function topOpenModal() {
   const list = [...document.querySelectorAll('.modal.show')];
   return list[list.length - 1] || null;
 }
-​
+
 // ====== PERSISTANCE ======
 function saveUsers() { return store.set(KEYS.users, allUsers); }
 function saveData() {
-  if (!currentUser || embedMode) return;
+  if (!currentUser || embedMode) return true;
   currentUser.folders = categories;
   allUsers[currentUser.username] = currentUser;
-  saveUsers();
+  const ok = saveUsers();
   store.set(KEYS.current, { username: currentUser.username });
   store.set(KEYS.open(currentUser.username), openCategories);
   updateHomeStats();
   updateStorageInfo();
+  return ok;
 }
-function saveUserData() { saveData(); } // alias (compatibilité)
+function saveUserData() { return saveData(); }
 function saveResults() {
   if (!currentUser || embedMode) return;
   store.set(KEYS.results(currentUser.username), results);
@@ -1120,8 +1457,7 @@ function updateStorageInfo() {
   const pct = Math.min(100, (mb / 5) * 100);
   el.innerHTML = `💾 Stockage : ${mb.toFixed(2)} Mo / ~5 Mo<div class="storage-bar"><div style="width:${pct}%;background-position:${-pct * 3}px 0"></div></div>`;
 }
-​
-// --- résultats (statut par carte) ---
+
 function getListResults(cat = currentCategory, folder = currentFolder, list = currentList, create = false) {
   if (create) {
     results[cat] ??= {};
@@ -1162,19 +1498,20 @@ function reviewIndicesFor(cat, folder, list) {
   const r = results?.[cat]?.[folder]?.[list] || {};
   return cards.map((_, i) => i).filter(i => r[i] === 'partial' || r[i] === 'unknown');
 }
-​
-// ====== AUTHENTIFICATION ======
+
+// ====== 5. AUTHENTIFICATION ======
 const SAMPLE_FOLDERS = () => ({
   '📚 Exemples': {
     'Droit administratif': {
       'Chapitre 1': [
         { question: "Qu'est-ce que le principe de légalité ?", answer: "Le principe selon lequel l'administration doit agir conformément aux règles de droit.", importance: 'important' },
         { question: "Qu'est-ce que la théorie du service public ?", answer: "Une théorie développée par Léon Duguit selon laquelle l'État doit assurer certains services essentiels à la collectivité.", importance: 'normal' },
+        { question: "Qu'est-ce que le recours pour excès de pouvoir (REP) ?", answer: "Un recours juridictionnel visant à faire annuler un acte administratif unilatéral illégal.", importance: 'important' },
       ],
     },
   },
 });
-​
+
 async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -1199,12 +1536,12 @@ async function checkPassword(user, password) {
   return false;
 }
 function hasPassword(user) { return !!(user && (user.passwordHash || user.password)); }
-​
+
 function loadUsers() {
   allUsers = store.get(KEYS.users, {});
   if (!allUsers || typeof allUsers !== 'object' || Array.isArray(allUsers)) allUsers = {};
 }
-​
+
 function showAuthMessage(id, message, ms) {
   const el = $id(id);
   if (!el) return alert(message);
@@ -1217,7 +1554,7 @@ function showAuthError(m) { showAuthMessage('authError', m, 5000); }
 function showAuthSuccess(m) { showAuthMessage('authSuccess', m, 3000); }
 function showRegister() { $id('loginForm').classList.add('hidden'); $id('registerForm').classList.remove('hidden'); $id('registerUsername').focus(); }
 function showLogin() { $id('registerForm').classList.add('hidden'); $id('loginForm').classList.remove('hidden'); $id('loginUsername').focus(); }
-​
+
 async function login() {
   const username = $id('loginUsername').value.trim();
   const password = $id('loginPassword').value.trim();
@@ -1226,12 +1563,12 @@ async function login() {
   const user = allUsers[username];
   if (!user) return showAuthError('Utilisateur non trouvé');
   if (!(await checkPassword(user, password))) return showAuthError('Mot de passe incorrect');
-  if (!user.passwordHash && canHash()) { await setPassword(user, password); saveUsers(); } // migration : mot de passe chiffré
+  if (!user.passwordHash && canHash()) { await setPassword(user, password); saveUsers(); }
   startSession(username);
   $id('loginPassword').value = '';
   showNotification('Connexion réussie !', 'success');
 }
-​
+
 function loginAsGuest() {
   loadUsers();
   const guestId = 'guest_' + Date.now();
@@ -1239,9 +1576,9 @@ function loginAsGuest() {
   store.set(KEYS.open(guestId), { '📚 Exemples': true });
   saveUsers();
   startSession(guestId);
-  showNotification("Connecté en tant qu'invité (les données seront supprimées à la déconnexion)", 'success', 4000);
+  showNotification("Connecté en tant qu'invité", 'success', 3500);
 }
-​
+
 async function register() {
   const username = $id('registerUsername').value.trim();
   const email = $id('registerEmail').value.trim();
@@ -1262,8 +1599,7 @@ async function register() {
   startSession(username);
   showNotification('Compte créé avec succès !', 'success');
 }
-​
-/** Ouvre la session d'un utilisateur existant et affiche l'application. */
+
 function startSession(username) {
   const user = allUsers[username];
   if (!user) return;
@@ -1275,47 +1611,46 @@ function startSession(username) {
   openCategories = store.get(KEYS.open(username), {}) || {};
   store.set(KEYS.current, { username });
   currentCategory = currentFolder = currentList = null;
-​
+
   $id('authPage').classList.remove('show');
   $id('appContent').classList.add('show');
   loadTheme();
+  loadWorkspace();
   refreshUserUI();
   initApp();
 }
-​
+
 function initApp() {
   updateCategoryList();
   updateHomeStats();
   updateStorageInfo();
   showPage('home');
 }
-​
+
 function checkAuth() {
   loadUsers();
-  // Nettoyage : comptes invités orphelins (inaccessibles, ils occupent de la place)
   const saved = store.get(KEYS.current, null);
   const savedName = saved && saved.username;
   let purged = false;
   Object.keys(allUsers).forEach(u => {
     if (allUsers[u]?.guest && u !== savedName) {
       delete allUsers[u];
-      [KEYS.results(u), KEYS.open(u), KEYS.theme(u)].forEach(store.del);
+      [KEYS.results(u), KEYS.open(u), KEYS.theme(u), KEYS.workspace(u)].forEach(k => store.del(k));
       purged = true;
     }
   });
-  // Récupération : ancien format où current_user contenait toutes les données
   if (savedName && !allUsers[savedName] && saved.folders) {
     const { username, ...rest } = saved;
     allUsers[savedName] = rest;
     purged = true;
   }
   if (purged) saveUsers();
-​
+
   if (savedName && allUsers[savedName]) { startSession(savedName); return; }
   $id('authPage').classList.add('show');
   setTimeout(() => $id('loginUsername')?.focus(), 50);
 }
-​
+
 function refreshUserUI() {
   if (!currentUser) return;
   $id('userName').textContent = currentUser.username;
@@ -1336,7 +1671,7 @@ function setAvatar(el, user) {
     el.textContent = (user?.username || '?').charAt(0).toUpperCase();
   }
 }
-​
+
 function logout() {
   if (!currentUser) return;
   const guest = currentUser.guest;
@@ -1348,12 +1683,12 @@ function logout() {
     const u = currentUser.username;
     delete allUsers[u];
     saveUsers();
-    [KEYS.results(u), KEYS.open(u), KEYS.theme(u)].forEach(store.del);
+    [KEYS.results(u), KEYS.open(u), KEYS.theme(u), KEYS.workspace(u)].forEach(k => store.del(k));
   }
   store.del(KEYS.current);
   location.href = location.href.split('?')[0].split('#')[0];
 }
-​
+
 async function deleteAccount() {
   if (!currentUser) return;
   const u = currentUser.username;
@@ -1365,13 +1700,13 @@ async function deleteAccount() {
   }
   delete allUsers[u];
   saveUsers();
-  [KEYS.results(u), KEYS.open(u), KEYS.theme(u)].forEach(store.del);
+  [KEYS.results(u), KEYS.open(u), KEYS.theme(u), KEYS.workspace(u)].forEach(k => store.del(k));
   store.del(KEYS.current);
   alert('Compte supprimé.');
   location.href = location.href.split('?')[0].split('#')[0];
 }
-​
-// ====== NAVIGATION ======
+
+// ====== 6. NAVIGATION & RECHERCHE GLOBALE ======
 function showPage(pageName) {
   const name = pageName.replace(/Page$/, '');
   const target = $id(name + 'Page');
@@ -1391,7 +1726,7 @@ function backToLists() {
   if (currentCategory && currentFolder && categories[currentCategory]?.[currentFolder]) showListsPage(currentCategory, currentFolder);
   else goHome();
 }
-​
+
 function toggleSidebar(force) {
   const mobile = window.matchMedia('(max-width: 900px)').matches;
   const cls = mobile ? 'sidebar-open' : 'sidebar-collapsed';
@@ -1399,7 +1734,53 @@ function toggleSidebar(force) {
   else if (force === undefined) document.body.classList.toggle(cls);
   else document.body.classList.toggle(cls, !force);
 }
-​
+
+function openGlobalSearch() {
+  if (workspace.modules.globalSearch === false) return;
+  $id('globalSearchInput').value = '';
+  runGlobalSearch();
+  openModal('globalSearchModal', 'globalSearchInput');
+}
+function runGlobalSearch() {
+  const q = ($id('globalSearchInput').value || '').trim().toLowerCase();
+  const box = $id('globalSearchResults');
+  box.innerHTML = '';
+  if (!q) {
+    box.innerHTML = '<div class="empty-msg">Tape au moins un mot pour rechercher dans tous tes cours et cartes…</div>';
+    return;
+  }
+  const matches = [];
+  Object.entries(categories).forEach(([cat, folders]) => {
+    Object.entries(folders || {}).forEach(([folder, lists]) => {
+      Object.entries(lists || {}).forEach(([list, cards]) => {
+        if (!Array.isArray(cards)) return;
+        cards.forEach((c, idx) => {
+          const qt = stripHtml(c.question), at = stripHtml(c.answer);
+          if (qt.toLowerCase().includes(q) || at.toLowerCase().includes(q) || list.toLowerCase().includes(q) || folder.toLowerCase().includes(q)) {
+            matches.push({ cat, folder, list, idx, qt, at });
+          }
+        });
+      });
+    });
+  });
+  if (!matches.length) {
+    box.innerHTML = '<div class="empty-msg">Aucun résultat trouvé.</div>';
+    return;
+  }
+  matches.slice(0, 40).forEach(m => {
+    const el = document.createElement('div');
+    el.className = 'gs-item';
+    el.innerHTML = `<div class="gs-path">📁 ${escapeHtml(m.cat)} › 📖 ${escapeHtml(m.folder)} › 📋 ${escapeHtml(m.list)} (#${m.idx + 1})</div>
+      <div class="gs-text"><strong>${escapeHtml(m.qt)}</strong> — ${escapeHtml(m.at)}</div>`;
+    el.onclick = () => {
+      closeModal('globalSearchModal');
+      showManagePage(m.cat, m.folder, m.list);
+      setTimeout(() => scrollToCard(m.idx), 80);
+    };
+    box.appendChild(el);
+  });
+}
+
 // ====== SIDEBAR ======
 function updateCategoryList() {
   const container = $id('categoryList');
@@ -1432,7 +1813,7 @@ function updateCategoryList() {
       toggleCategory(catName);
     };
     item.appendChild(header);
-​
+
     const folders = document.createElement('div');
     folders.className = 'category-folders' + (isOpen ? ' open' : '');
     Object.keys(categories[catName]).forEach(folderName => {
@@ -1463,10 +1844,11 @@ function toggleCategory(catName) {
   saveOpenState();
   updateCategoryList();
 }
-​
+
 // ====== ACCUEIL ======
 function updateHomeStats() {
   let courses = 0, lists = 0, cards = 0, toReview = 0;
+  let knownTotal = 0, partialTotal = 0, unknownTotal = 0;
   const list = $id('courseList');
   if (!list) return;
   list.innerHTML = '';
@@ -1478,6 +1860,13 @@ function updateHomeStats() {
         if (!Array.isArray(arr)) return;
         cLists++; cCards += arr.length;
         toReview += reviewIndicesFor(catName, folderName, listName).length;
+        const r = getListResults(catName, folderName, listName);
+        Object.entries(r).forEach(([idx, st]) => {
+          if (Number(idx) >= arr.length) return;
+          if (st === 'known') knownTotal++;
+          else if (st === 'partial') partialTotal++;
+          else if (st === 'unknown') unknownTotal++;
+        });
       });
     });
     courses += cCourses; lists += cLists; cards += cCards;
@@ -1494,11 +1883,17 @@ function updateHomeStats() {
   $id('totalLists').textContent = lists;
   $id('totalCards').textContent = cards;
   $id('totalToReview').textContent = toReview;
+
+  // Barre de maîtrise globale
+  const pct = n => cards ? Math.round(n / cards * 100) : 0;
+  $id('masterySummary').textContent = `${pct(knownTotal)} % maîtrisé (${knownTotal}/${cards})`;
+  $id('globalBarKnown').style.width = pct(knownTotal) + '%';
+  $id('globalBarPartial').style.width = pct(partialTotal) + '%';
+  $id('globalBarUnknown').style.width = pct(unknownTotal) + '%';
 }
-​
-// ====== CATÉGORIES ======
+
+// ====== CATÉGORIES & COURS ======
 function showNewCategoryModal() { $id('categoryNameInput').value = ''; openModal('newCategoryModal', 'categoryNameInput'); }
-function closeNewCategoryModal() { closeModal('newCategoryModal'); }
 function createCategory() {
   const name = $id('categoryNameInput').value.trim();
   if (!name) return showNotification('Veuillez entrer un nom.', 'error');
@@ -1521,8 +1916,7 @@ function deleteCategory(catName) {
   updateCategoryList();
   showNotification('Catégorie supprimée ✓', 'success');
 }
-​
-// --- Renommage générique (catégorie / cours / liste) ---
+
 let renameTarget = null;
 function openRename(target, title, value) {
   renameTarget = target;
@@ -1534,7 +1928,7 @@ function showEditCategoryModal(catName) { if (catName) openRename({ type: 'cat',
 function showEditFolderModal(catName, folderName) { openRename({ type: 'folder', cat: catName, folder: folderName }, 'Renommer le cours', folderName); }
 function showRenameFolderModal() { if (currentCategory && currentFolder) showEditFolderModal(currentCategory, currentFolder); }
 function showEditListModal(listName) { openRename({ type: 'list', cat: currentCategory, folder: currentFolder, list: listName }, 'Renommer la liste', listName); }
-​
+
 function confirmRename() {
   const t = renameTarget;
   const newName = $id('renameInput').value.trim();
@@ -1546,7 +1940,7 @@ function confirmRename() {
   const resContainer = t.type === 'cat' ? results : t.type === 'folder' ? results[t.cat] : results[t.cat]?.[t.folder];
   if (!container || !(oldName in container)) return closeModal('renameModal');
   if (container[newName]) return showNotification('Ce nom existe déjà.', 'error');
-​
+
   renameKey(container, oldName, newName);
   if (resContainer) renameKey(resContainer, oldName, newName);
   if (t.type === 'cat') {
@@ -1555,21 +1949,14 @@ function confirmRename() {
   } else if (t.type === 'folder') {
     if (currentCategory === t.cat && currentFolder === oldName) currentFolder = newName;
   } else if (currentList === oldName) currentList = newName;
-​
+
   saveData(); saveResults();
   closeModal('renameModal');
   renameTarget = null;
   refreshCurrentPage();
   showNotification('Renommé ✓', 'success');
 }
-// alias rétro-compatibles
-function renameCategory() { confirmRename(); }
-function renameFolder() { confirmRename(); }
-function renameList() { confirmRename(); }
-function closeRenameCategoryModal() { closeModal('renameModal'); }
-function closeRenameFolderModal() { closeModal('renameModal'); }
-function closeRenameListModal() { closeModal('renameModal'); }
-​
+
 function refreshCurrentPage() {
   updateCategoryList();
   updateHomeStats();
@@ -1578,8 +1965,7 @@ function refreshCurrentPage() {
   if (currentPage === 'manage') { $id('manageTitle').textContent = currentList; loadManagePage(); }
   if (currentPage === 'study') $id('studyTitle').textContent = currentList;
 }
-​
-// ====== COURS (dossiers) ======
+
 function fillCategorySelect(select, selected, withNew = true) {
   select.innerHTML = '';
   Object.keys(categories).forEach(c => select.add(new Option(c, c, false, c === selected)));
@@ -1605,7 +1991,6 @@ function showNewFolderModal() {
   $id('folderNewCatInput').value = '';
   openModal('newFolderModal', Object.keys(categories).length ? 'folderNameInput' : 'folderNewCatInput');
 }
-function closeNewFolderModal() { closeModal('newFolderModal'); }
 function createFolder() {
   const name = $id('folderNameInput').value.trim();
   const isNewCat = $id('folderCategorySelect').value === '__new__';
@@ -1631,8 +2016,7 @@ function deleteFolder(catName, folderName) {
   else refreshCurrentPage();
   showNotification('Cours supprimé ✓', 'success');
 }
-​
-// ====== PAGE CATÉGORIE ======
+
 function showCategoryPage(catName) {
   if (!categories[catName]) return showNotification('Catégorie introuvable', 'error');
   currentCategory = catName;
@@ -1660,8 +2044,8 @@ function renderCategoryCourses(catName) {
     container.appendChild(div);
   });
 }
-​
-// ====== PAGE LISTES ======
+
+// ====== LISTES ======
 function showListsPage(catName, folderName) {
   if (!categories[catName]?.[folderName]) return showNotification('Cours introuvable', 'error');
   currentCategory = catName;
@@ -1687,7 +2071,7 @@ function loadListsPage() {
     const partial = Object.values(r).filter(v => v === 'partial').length;
     const unknown = Object.values(r).filter(v => v === 'unknown').length;
     const pct = n => cards.length ? (n / cards.length * 100) : 0;
-​
+
     const card = document.createElement('div');
     card.className = 'list-card';
     card.innerHTML = `
@@ -1725,14 +2109,12 @@ function loadListsPage() {
     container.appendChild(card);
   });
 }
-​
-// ====== LISTES ======
+
 function showNewListModal() {
   if (!currentCategory || !currentFolder) return showNotification('Aucun cours sélectionné.', 'error');
   $id('listNameInput').value = '';
   openModal('newListModal', 'listNameInput');
 }
-function closeNewListModal() { closeModal('newListModal'); }
 function createList() {
   const name = $id('listNameInput').value.trim();
   const folder = categories[currentCategory]?.[currentFolder];
@@ -1757,7 +2139,7 @@ function deleteList(listName) {
   refreshCurrentPage();
   showNotification('Liste supprimée ✓', 'success');
 }
-​
+
 let moveListTarget = null;
 function showMoveListModal(listName) {
   moveListTarget = listName;
@@ -1765,14 +2147,12 @@ function showMoveListModal(listName) {
   updateMoveFolderSelect();
   openModal('moveListModal');
 }
-function populateMoveSelects() { fillCategorySelect($id('moveToCategorySelect'), currentCategory, false); updateMoveFolderSelect(); }
 function updateMoveFolderSelect() {
   const cat = $id('moveToCategorySelect').value;
   const sel = $id('moveToFolderSelect');
   sel.innerHTML = '';
   Object.keys(categories[cat] || {}).forEach(f => sel.add(new Option(f, f, false, cat === currentCategory && f === currentFolder)));
 }
-function closeMoveListModal() { closeModal('moveListModal'); moveListTarget = null; }
 function moveList() {
   const tCat = $id('moveToCategorySelect').value;
   const tFolder = $id('moveToFolderSelect').value;
@@ -1797,11 +2177,11 @@ function moveList() {
   showNotification(`Liste déplacée vers « ${tCat} → ${tFolder} » ✓`, 'success');
   moveListTarget = null;
 }
-​
-// ====== ÉDITEUR RICHE (mise en forme) ======
+
+// ====== 7. ÉDITEUR RICHE ======
 let lastEditor = null;
 let savedRange = null;
-​
+
 document.addEventListener('selectionchange', () => {
   const sel = window.getSelection();
   if (!sel || !sel.rangeCount) return;
@@ -1814,12 +2194,10 @@ document.addEventListener('selectionchange', () => {
 document.addEventListener('focusin', e => {
   if (e.target.classList?.contains('editor-content')) lastEditor = e.target;
 });
-// Les boutons de format ne volent pas le focus : la sélection est conservée
 document.addEventListener('mousedown', e => {
   if (e.target.closest('.editor-btn')) e.preventDefault();
 });
-​
-function saveSelection() { /* conservé pour compatibilité : la sélection est suivie automatiquement */ }
+
 function getActiveEditor() {
   if (lastEditor && document.body.contains(lastEditor) && lastEditor.offsetParent !== null) return lastEditor;
   const modalEd = document.querySelector('.modal.show .editor-content');
@@ -1868,8 +2246,7 @@ function clearFormatNow() {
   document.execCommand('removeFormat', false, null);
   document.execCommand('unlink', false, null);
 }
-​
-/** Redimensionne / compresse une image pour économiser le stockage. */
+
 function compressImage(file, maxSize = 1200, quality = 0.85) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1911,8 +2288,7 @@ function insertImage() {
   };
   input.click();
 }
-​
-// Clavier dans les éditeurs : Entrée = saut de ligne, « - » en début de ligne = puce, Ctrl+Entrée = valider
+
 document.addEventListener('keydown', e => {
   const editor = e.target?.closest?.('.editor-content');
   if (!editor) return;
@@ -1946,7 +2322,6 @@ function isCaretAtLineStart(editor) {
   if (!tmp.textContent.trim() && !tmp.querySelector('img')) return true;
   return /(<br\s*\/?>|<\/div>|<\/p>|<div[^>]*>|<p[^>]*>)\s*$/i.test(html.replace(/<\/?(b|i|u|span|font|strong|em)[^>]*>/gi, ''));
 }
-// Collage : on garde la mise en forme utile mais on nettoie le HTML (Word, sites web…)
 document.addEventListener('paste', e => {
   const editor = e.target?.closest?.('.editor-content');
   if (!editor) return;
@@ -1967,8 +2342,7 @@ document.addEventListener('paste', e => {
   if (html) document.execCommand('insertHTML', false, sanitizeHtml(html.replace(/<!--[\s\S]*?-->/g, '')));
   else document.execCommand('insertHTML', false, textToHtml(cd.getData('text/plain')));
 });
-​
-/** Panneau de mise en forme réutilisable. `withImportance` : id du <select> d'importance. */
+
 function renderFormatPanel(key, importanceId, importance = 'normal') {
   return `
     <div class="format-panel">
@@ -1998,10 +2372,10 @@ function renderFormatPanel(key, importanceId, importance = 'normal') {
       <div class="hint" style="text-align:center;font-size:10px">Sélectionne du texte puis clique</div>
     </div>`;
 }
-​
-// ====== GESTION DES CARTES ======
+
+// ====== 8. GESTION DES CARTES ======
 let editingIndex = null;
-​
+
 function showManagePage(catName, folderName, listName) {
   if (!getCards(catName, folderName, listName)) return showNotification('Liste introuvable', 'error');
   currentCategory = catName; currentFolder = folderName; currentList = listName;
@@ -2014,7 +2388,7 @@ function showManagePage(catName, folderName, listName) {
   showPage('manage');
 }
 function startStudyFromManage() { showStudyPage(currentCategory, currentFolder, currentList); }
-​
+
 function addCard() {
   const qEl = $id('newQuestion'), aEl = $id('newAnswer');
   const q = qEl.innerHTML.trim(), a = aEl.innerHTML.trim();
@@ -2023,7 +2397,7 @@ function addCard() {
   const cards = getCards();
   if (!cards) return showNotification("Sélectionne d'abord une liste.", 'error');
   cards.push({ question: q, answer: a, importance: normalizeImportance(imp?.value) });
-  if (!saveData()) { /* en cas de quota plein, saveData a notifié */ }
+  saveData();
   qEl.innerHTML = ''; aEl.innerHTML = '';
   if (imp) imp.value = 'normal';
   loadManagePage();
@@ -2031,7 +2405,7 @@ function addCard() {
   qEl.focus();
   showNotification('Carte ajoutée ✓', 'success', 1500);
 }
-​
+
 function loadManagePage() {
   const list = $id('cardsList');
   const cards = getCards();
@@ -2071,7 +2445,7 @@ function loadManagePage() {
   if (!shown) list.innerHTML = '<div class="empty-msg">Aucune carte ne correspond à la recherche.</div>';
   if (editingIndex != null && cards[editingIndex]) editCard(editingIndex);
 }
-​
+
 function deleteCard(idx) {
   const cards = getCards();
   if (!cards?.[idx]) return;
@@ -2084,11 +2458,10 @@ function deleteCard(idx) {
   loadManagePage(); updateCategoryList();
   showNotification('Carte supprimée ✓', 'success', 1500);
 }
-​
+
 function editCard(idx) {
   const cards = getCards();
   if (!cards?.[idx]) return;
-  // une seule carte en édition à la fois
   if (editingIndex != null && editingIndex !== idx) {
     const prev = document.querySelector(`.card-edit-item[data-index="${editingIndex}"]`);
     if (prev) { editingIndex = null; loadManagePage(); }
@@ -2129,8 +2502,7 @@ function saveEditedCard(i) {
   showNotification('Carte enregistrée ✓', 'success', 1500);
 }
 function cancelEditCard() { editingIndex = null; loadManagePage(); }
-function hideAllInlineFormatPanels() { /* compat */ }
-​
+
 function clearCurrentList() {
   const cards = getCards();
   if (!cards) return showNotification("Sélectionne d'abord une liste", 'error');
@@ -2142,7 +2514,7 @@ function clearCurrentList() {
   loadManagePage(); updateCategoryList();
   showNotification('Liste vidée ✓', 'success');
 }
-​
+
 function scrollToCard(index) {
   const el = document.querySelector(`#cardsList .card-edit-item[data-index="${index}"]`) ||
     document.querySelector(index === 0 ? '#cardsList .card-edit-item' : '#cardsList .card-edit-item:last-child');
@@ -2157,8 +2529,7 @@ function goToLastCard(openEdit = false) {
   scrollToCard(cards.length - 1);
   if (openEdit) editCard(cards.length - 1);
 }
-​
-// --- Glisser-déposer (délégation : écouteurs installés une seule fois) ---
+
 function enableCardsDragAndDrop() {
   const listEl = $id('cardsList');
   if (!listEl || listEl.dataset.dnd) return;
@@ -2203,18 +2574,28 @@ function enableCardsDragAndDrop() {
     listEl.querySelectorAll('.dragging,.drag-over').forEach(x => x.classList.remove('dragging', 'drag-over'));
   });
 }
-​
-// ====== MODE ÉTUDE ======
+
+// ====== 9. MODE ÉTUDE (FLASHCARD + QCM + ÉCRIT + TTS) ======
 const study = {
-  indices: [],     // indices réels des cartes de la session
-  pos: 0,          // position dans la session
-  review: false,   // session « à revoir »
-  history: [],     // { idx, prev, type } pour annuler
-  baseIndices: null, // indices de départ (révision) avant filtre
+  indices: [],
+  pos: 0,
+  review: false,
+  history: [],
+  baseIndices: null,
+  mode: 'flashcard', // 'flashcard' | 'qcm' | 'write'
 };
-// compat anciens noms
-let currentIndex = 0, isFlipped = false, isReviewMode = false, reviewIndices = [], studyIndices = [], isCustomStudyIndices = false;
-​
+let isFlipped = false;
+
+function setStudyMode(mode) {
+  study.mode = mode;
+  document.querySelectorAll('.study-mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+  $id('flashcardView').classList.toggle('hidden', mode !== 'flashcard');
+  $id('qcmView').classList.toggle('hidden', mode !== 'qcm');
+  $id('writeView').classList.toggle('hidden', mode !== 'write');
+  $id('btnFullscreen').classList.toggle('hidden', mode !== 'flashcard');
+  if (currentPage === 'study' && study.indices.length) showCard();
+}
+
 function showStudyPage(catName, folderName, listName) { startStudy(catName, folderName, listName, null); }
 function startReviewFromIndices(cat, folder, listName, indices) {
   if (!indices?.length) return showNotification('Rien à revoir ✅', 'success');
@@ -2226,7 +2607,7 @@ function reviewSessionMistakes() {
   if (!wrong.length) return showNotification('Aucune erreur dans cette session 🎉', 'success');
   startStudy(currentCategory, currentFolder, currentList, wrong);
 }
-​
+
 function startStudy(cat, folder, list, indices) {
   const cards = getCards(cat, folder, list);
   if (!cards) return showNotification('Liste introuvable', 'error');
@@ -2238,7 +2619,7 @@ function startStudy(cat, folder, list, indices) {
   if (currentPage !== 'study') showPage('study');
   loadStudyPage();
 }
-​
+
 function loadStudyPage() {
   const cards = getCards();
   updateImportanceCounts(cards || []);
@@ -2252,7 +2633,6 @@ function loadStudyPage() {
   $id('emptyState').classList.add('hidden');
   $id('endSection').classList.add('hidden');
   $id('cardSection').classList.remove('hidden');
-  syncCompat();
   showCard();
 }
 function showStudyEmpty(text) {
@@ -2263,11 +2643,7 @@ function showStudyEmpty(text) {
   $id('progress-fill').style.width = '0%';
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function syncCompat() {
-  currentIndex = study.pos; isReviewMode = study.review;
-  studyIndices = study.indices; reviewIndices = study.review ? study.indices : [];
-}
-​
+
 function updateImportanceCounts(cards) {
   const counts = { important: 0, normal: 0, 'pas important': 0, explication: 0 };
   cards.forEach(c => counts[normalizeImportance(c.importance)]++);
@@ -2287,7 +2663,7 @@ function applyImportanceFilter() {
   loadStudyPage();
   showNotification('Filtre appliqué ✓', 'success', 1500);
 }
-​
+
 function setFlipInstant(flipped) {
   ['flashcard', 'fullscreenCard'].forEach(id => {
     const el = $id(id);
@@ -2299,10 +2675,28 @@ function setFlipInstant(flipped) {
   });
   isFlipped = flipped;
 }
-function resetFlipState() { setFlipInstant(false); }
-function resetFlipNoFlash() { setFlipInstant(false); }
-function forceQuestionSide() { setFlipInstant(false); }
-​
+
+function getCardSides(card) {
+  const rev = workspace.modules.reverseCards !== false && $id('reverseToggle')?.checked;
+  return rev
+    ? { front: card.answer, back: card.question, frontLabel: 'Définition (inversé)', backLabel: 'Terme' }
+    : { front: card.question, back: card.answer, frontLabel: 'Question', backLabel: 'Réponse' };
+}
+
+function speakCardSide(side) {
+  if (!('speechSynthesis' in window)) return showNotification('Synthèse vocale non supportée sur ce navigateur', 'error');
+  const cards = getCards();
+  const card = cards?.[study.indices[study.pos]];
+  if (!card) return;
+  const sides = getCardSides(card);
+  const text = stripHtml(side === 'front' ? sides.front : sides.back);
+  if (!text) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'fr-FR';
+  window.speechSynthesis.speak(utter);
+}
+
 function showCard() {
   const cards = getCards();
   if (!cards || study.pos >= study.indices.length) return endStudy();
@@ -2310,27 +2704,146 @@ function showCard() {
   if (!card) return endStudy();
   setFlipInstant(false);
   const imp = normalizeImportance(card.importance);
+  const sides = getCardSides(card);
+
+  // Flashcard + Fullscreen
   ['', 'fullscreen'].forEach(prefix => {
     const q = $id(prefix ? 'fullscreenQuestion' : 'question');
     const a = $id(prefix ? 'fullscreenAnswer' : 'answer');
     const b = $id(prefix ? 'fullscreenImportanceBadge' : 'importanceBadge');
-    q.innerHTML = card.question;
-    a.innerHTML = card.answer;
+    q.innerHTML = sides.front;
+    a.innerHTML = sides.back;
     b.className = 'imp-badge ' + impClass(imp);
     b.textContent = imp;
   });
+  $id('frontFaceLabel').textContent = sides.frontLabel;
+  $id('backFaceLabel').textContent = sides.backLabel;
+  $id('fsFrontLabel').textContent = sides.frontLabel;
+  $id('fsBackLabel').textContent = sides.backLabel;
+
+  // Mode QCM
+  if (study.mode === 'qcm') renderQcmCard(cards, study.indices[study.pos], sides, imp);
+  // Mode Écrit
+  if (study.mode === 'write') renderWriteCard(sides, imp);
+
   const total = study.indices.length;
   $id('progress-fill').style.width = (study.pos / total * 100) + '%';
   const txt = `Carte ${study.pos + 1} / ${total}`;
   $id('stats').textContent = txt + (study.history.length ? ` • ✓ ${countType('known')}  ~ ${countType('partial')}  ✗ ${countType('unknown')}` : '');
   $id('fullscreenProgress').textContent = txt;
   $id('btnPrevStudy').disabled = !study.history.length;
-  syncCompat();
 }
+
+function renderQcmCard(allCards, realIdx, sides, imp) {
+  const badge = $id('qcmImportanceBadge');
+  badge.className = 'imp-badge ' + impClass(imp);
+  badge.textContent = imp;
+  $id('qcmQuestion').innerHTML = sides.front;
+
+  const rev = workspace.modules.reverseCards !== false && $id('reverseToggle')?.checked;
+  const correctHtml = sides.back;
+  const correctText = stripHtml(correctHtml);
+
+  // Collecter des distracteurs depuis la liste ou les autres listes du cours
+  let pool = allCards.filter((_, i) => i !== realIdx).map(c => rev ? c.question : c.answer);
+  if (pool.length < 3 && categories[currentCategory]?.[currentFolder]) {
+    Object.values(categories[currentCategory][currentFolder]).forEach(arr => {
+      if (Array.isArray(arr)) arr.forEach(c => {
+        const val = rev ? c.question : c.answer;
+        if (stripHtml(val) !== correctText) pool.push(val);
+      });
+    });
+  }
+  const uniqueDistractors = [];
+  const seen = new Set([correctText]);
+  shuffle(pool).forEach(html => {
+    const t = stripHtml(html);
+    if (t && !seen.has(t) && uniqueDistractors.length < 3) {
+      seen.add(t);
+      uniqueDistractors.push(html);
+    }
+  });
+
+  const choices = shuffle([{ html: correctHtml, ok: true }, ...uniqueDistractors.map(html => ({ html, ok: false }))]);
+  const box = $id('qcmChoices');
+  box.innerHTML = '';
+  choices.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiz-choice';
+    btn.innerHTML = ch.html;
+    btn.onclick = () => {
+      box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      btn.classList.add(ch.ok ? 'correct' : 'wrong');
+      if (!ch.ok) {
+        [...box.children].forEach((b, idx) => { if (choices[idx].ok) b.classList.add('correct'); });
+      }
+      setTimeout(() => answer(ch.ok ? 'known' : 'unknown'), ch.ok ? 650 : 1400);
+    };
+    box.appendChild(btn);
+  });
+}
+
+function renderWriteCard(sides, imp) {
+  const badge = $id('writeImportanceBadge');
+  badge.className = 'imp-badge ' + impClass(imp);
+  badge.textContent = imp;
+  $id('writeQuestion').innerHTML = sides.front;
+  const inp = $id('writeInput');
+  inp.value = '';
+  inp.disabled = false;
+  $id('btnCheckWrite').disabled = false;
+  $id('writeFeedback').classList.add('hidden');
+  setTimeout(() => inp.focus(), 40);
+}
+
+function normalizeStr(s) {
+  return stripHtml(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
+}
+function checkWrittenAnswer() {
+  const cards = getCards();
+  const card = cards?.[study.indices[study.pos]];
+  if (!card) return;
+  const sides = getCardSides(card);
+  const expected = normalizeStr(sides.back);
+  const given = normalizeStr($id('writeInput').value);
+  if (!given) return;
+
+  $id('writeInput').disabled = true;
+  $id('btnCheckWrite').disabled = true;
+  const fb = $id('writeFeedback');
+  fb.classList.remove('hidden');
+
+  const exact = given === expected;
+  const close = !exact && expected.length > 4 && (expected.includes(given) || given.includes(expected));
+  const resultType = exact ? 'known' : close ? 'partial' : 'unknown';
+
+  fb.innerHTML = `
+    <div style="font-weight:700;margin-bottom:6px;color:${exact ? 'var(--known)' : close ? 'var(--partial)' : 'var(--unknown)'}">
+      ${exact ? '✓ Exact !' : close ? '~ Presque !' : '✗ Incorrect'}
+    </div>
+    <div><strong>Réponse attendue :</strong> ${sides.back}</div>
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button type="button" class="btn btn-sm btn-accent" onclick="answer('${resultType}')">Continuer →</button>
+      ${!exact ? `<button type="button" class="btn btn-sm btn-ghost" onclick="answer('known')">Compter comme juste</button>` : ''}
+    </div>
+  `;
+}
+function revealWrittenAnswer() {
+  const cards = getCards();
+  const card = cards?.[study.indices[study.pos]];
+  if (!card) return;
+  const sides = getCardSides(card);
+  $id('writeInput').disabled = true;
+  $id('btnCheckWrite').disabled = true;
+  const fb = $id('writeFeedback');
+  fb.classList.remove('hidden');
+  fb.innerHTML = `<div><strong>Réponse :</strong> ${sides.back}</div>
+    <div style="margin-top:10px"><button type="button" class="btn btn-sm btn-danger" onclick="answer('unknown')">Suivante →</button></div>`;
+}
+
 function countType(t) { return study.history.filter(h => h.type === t).length; }
-function updateFullscreenCard() { showCard(); }
-function updateStudyStats() { /* compat */ }
-​
+
 function flipCard() {
   const c = $id('flashcard');
   c.classList.toggle('flipped');
@@ -2343,7 +2856,7 @@ function flipFullscreenCard() {
   isFlipped = c.classList.contains('flipped');
   $id('flashcard').classList.toggle('flipped', isFlipped);
 }
-​
+
 function answer(type) {
   if (!['known', 'partial', 'unknown'].includes(type)) return;
   if (study.pos >= study.indices.length) return;
@@ -2359,8 +2872,7 @@ function answer(type) {
   study.pos++;
   if (study.pos >= study.indices.length) endStudy(); else showCard();
 }
-function fullscreenAnswer(type) { answer(type); }
-​
+
 function goToPreviousCardUndo() {
   const last = study.history.pop();
   if (!last) return;
@@ -2374,7 +2886,7 @@ function goToPreviousCardUndo() {
   $id('cardSection').classList.remove('hidden');
   showCard();
 }
-​
+
 function endStudy() {
   closeFullscreenOverlay();
   $id('cardSection').classList.add('hidden');
@@ -2396,7 +2908,7 @@ function endStudy() {
   $id('btnReviewMistakes').disabled = !(partial + unknown);
   updateHomeStats();
 }
-​
+
 function goToNextListInFolder() {
   const folder = categories[currentCategory]?.[currentFolder];
   if (!folder) return goHome();
@@ -2405,8 +2917,7 @@ function goToNextListInFolder() {
   if (i === -1 || i === names.length - 1) { showNotification('C’était la dernière liste du cours 👍', 'success'); return backToLists(); }
   startStudy(currentCategory, currentFolder, names[i + 1], null);
 }
-​
-// --- Plein écran ---
+
 function openFullscreenStudy() {
   if (!study.indices.length || study.pos >= study.indices.length) return showNotification('Aucune carte à étudier', 'error');
   $id('fullscreenMode').classList.add('active');
@@ -2424,8 +2935,7 @@ function closeFullscreenOverlay() {
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement) closeFullscreenOverlay();
 });
-​
-// --- Édition de la carte en cours (modale riche) ---
+
 let modalEditIndex = null;
 function editCurrentCard() {
   const cards = getCards();
@@ -2455,10 +2965,15 @@ function saveCardFromModal() {
   showCard();
   showNotification('Carte modifiée ✓', 'success', 1500);
 }
-function saveCardEdit() { saveCardFromModal(); }
-​
-// --- Raccourcis clavier ---
+
+// --- Raccourcis clavier globaux ---
 document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    if ($id('globalSearchModal').classList.contains('show')) closeModal('globalSearchModal');
+    else openGlobalSearch();
+    return;
+  }
   const tag = (e.target.tagName || '').toLowerCase();
   const typing = ['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable;
   if (e.key === 'Escape') {
@@ -2469,7 +2984,6 @@ document.addEventListener('keydown', e => {
     $id('userSearchResults').innerHTML = '';
     return;
   }
-  // Entrée dans un champ de modale = bouton principal
   if (e.key === 'Enter' && tag === 'input' && !e.isComposing) {
     const modal = e.target.closest('.modal');
     const fn = modal?.dataset.submit;
@@ -2481,16 +2995,16 @@ document.addEventListener('keydown', e => {
     return;
   }
   const k = e.key.toLowerCase();
-  if (k === ' ' || k === 'enter' || k === 'arrowup' || k === 'arrowdown') { e.preventDefault(); $id('fullscreenMode').classList.contains('active') ? flipFullscreenCard() : flipCard(); }
+  if (study.mode === 'flashcard' && (k === ' ' || k === 'enter' || k === 'arrowup' || k === 'arrowdown')) { e.preventDefault(); $id('fullscreenMode').classList.contains('active') ? flipFullscreenCard() : flipCard(); }
   else if (k === '1') answer('known');
   else if (k === '2') answer('partial');
   else if (k === '3') answer('unknown');
   else if (k === 'arrowleft' || k === 'backspace') { e.preventDefault(); goToPreviousCardUndo(); }
-  else if (k === 'f') $id('fullscreenMode').classList.contains('active') ? closeFullscreenOverlay() : openFullscreenStudy();
+  else if (k === 'f' && study.mode === 'flashcard') $id('fullscreenMode').classList.contains('active') ? closeFullscreenOverlay() : openFullscreenStudy();
   else if (k === 'e' && !embedMode) editCurrentCard();
 });
-​
-// ====== THÈME ======
+
+// ====== 10. THÈMES ======
 const THEME_VARS = [
   { group: 'primary', label: 'Primaire', varName: '--primary' },
   { group: 'primary', label: 'Secondaire', varName: '--primary-2' },
@@ -2509,13 +3023,14 @@ const THEME_VARS = [
   { group: 'progress', label: 'Inconnu', varName: '--unknown' },
   { group: 'progress', label: 'Danger', varName: '--danger' },
 ];
-const LIGHT_UI = { '--panel': '#ffffff', '--panel-muted': '#f5f7fa', '--card-bg': '#ffffff', '--text': '#333333', '--text-soft': '#666666', '--border': '#e0e0e0' };
+const LIGHT_UI = { '--panel': '#ffffff', '--panel-muted': '#f4f6fb', '--card-bg': '#ffffff', '--text': '#1f2937', '--text-soft': '#6b7280', '--border': '#e2e8f0' };
+const DARK_VARS = { '--bg-gradient-from': '#0b0c0f', '--bg-gradient-to': '#181c24', '--panel': '#14171f', '--panel-muted': '#1d212c', '--card-bg': '#1a1e29', '--text': '#e8ecf3', '--text-soft': '#9ca3af', '--border': '#2a303d', '--primary': '#6366f1', '--primary-2': '#3b82f6', '--accent': '#10b981', '--accent-2': '#059669', '--danger': '#ef4444', '--known': '#10b981', '--partial': '#f59e0b', '--unknown': '#ef4444' };
 const THEME_PRESETS = [
-  { name: 'Violet', vars: { ...LIGHT_UI, '--bg-gradient-from': '#667eea', '--bg-gradient-to': '#764ba2', '--primary': '#667eea', '--primary-2': '#764ba2', '--accent': '#11998e', '--accent-2': '#38ef7d', '--danger': '#ff6b6b', '--known': '#38ef7d', '--partial': '#f5a623', '--unknown': '#ff6b6b' } },
+  { name: 'Violet', vars: { ...LIGHT_UI, '--bg-gradient-from': '#667eea', '--bg-gradient-to': '#764ba2', '--primary': '#667eea', '--primary-2': '#764ba2', '--accent': '#11998e', '--accent-2': '#38ef7d', '--danger': '#ff6b6b', '--known': '#10b981', '--partial': '#f59e0b', '--unknown': '#ef4444' } },
   { name: 'Océan', vars: { ...LIGHT_UI, '--bg-gradient-from': '#2193b0', '--bg-gradient-to': '#6dd5ed', '--primary': '#1e88e5', '--primary-2': '#1565c0', '--accent': '#00897b', '--accent-2': '#26c6da', '--danger': '#ef5350', '--known': '#26a69a', '--partial': '#ffa726', '--unknown': '#ef5350' } },
   { name: 'Forêt', vars: { ...LIGHT_UI, '--bg-gradient-from': '#134e5e', '--bg-gradient-to': '#71b280', '--primary': '#2e7d32', '--primary-2': '#1b5e20', '--accent': '#558b2f', '--accent-2': '#9ccc65', '--danger': '#e53935', '--known': '#43a047', '--partial': '#fb8c00', '--unknown': '#e53935' } },
   { name: 'Sunset', vars: { ...LIGHT_UI, '--bg-gradient-from': '#ee0979', '--bg-gradient-to': '#ff6a00', '--primary': '#e91e63', '--primary-2': '#ff5722', '--accent': '#ff9800', '--accent-2': '#ffc107', '--danger': '#d32f2f', '--known': '#4caf50', '--partial': '#ff9800', '--unknown': '#d32f2f' } },
-  { name: 'Sombre', vars: { '--bg-gradient-from': '#0b0c0f', '--bg-gradient-to': '#1b1e24', '--panel': '#14161a', '--panel-muted': '#1d2027', '--card-bg': '#1a1d23', '--text': '#e8ecf3', '--text-soft': '#a8b0c3', '--border': '#2a2f39', '--primary': '#5b8cff', '--primary-2': '#3b82f6', '--accent': '#22c55e', '--accent-2': '#16a34a', '--danger': '#ff5c5c', '--known': '#22c55e', '--partial': '#f59e0b', '--unknown': '#ff5c5c' } },
+  { name: 'Sombre', vars: DARK_VARS },
 ];
 function setVar(name, value) { document.documentElement.style.setProperty(name, value); }
 function getComputedVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
@@ -2534,11 +3049,26 @@ function applyThemeObject(theme) {
   Object.entries(theme).forEach(([k, v]) => {
     if (typeof k === 'string' && k.startsWith('--') && typeof v === 'string' && /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\))$/i.test(v.trim())) setVar(k, v.trim());
   });
+  updateDarkBtnIcon();
 }
-function clearThemeVars() { THEME_VARS.forEach(v => document.documentElement.style.removeProperty(v.varName)); }
+function clearThemeVars() { THEME_VARS.forEach(v => document.documentElement.style.removeProperty(v.varName)); updateDarkBtnIcon(); }
 function loadTheme() {
   clearThemeVars();
   if (currentUser) applyThemeObject(store.get(KEYS.theme(currentUser.username), null));
+}
+function isDarkTheme() {
+  const hex = normalizeToHex(getComputedVar('--panel'));
+  const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 < 128;
+}
+function updateDarkBtnIcon() {
+  const btn = $id('btnQuickDark');
+  if (btn) btn.textContent = isDarkTheme() ? '☀️' : '🌙';
+}
+function toggleQuickDark() {
+  const next = isDarkTheme() ? THEME_PRESETS[0].vars : DARK_VARS;
+  applyThemeObject(next);
+  if (currentUser) store.set(KEYS.theme(currentUser.username), getCurrentThemeObject());
 }
 function openThemeModal() { buildThemeUI(); openModal('themeModal'); }
 function closeThemeModal() { closeModal('themeModal'); }
@@ -2565,8 +3095,8 @@ function renderThemeGroup(containerId, group) {
     const cur = normalizeToHex(getComputedVar(v.varName));
     row.innerHTML = `<span>${v.label}</span><span class="color-input-wrapper"><input type="color" data-var="${v.varName}" value="${cur}"><input type="text" data-var="${v.varName}" value="${cur}" maxlength="7"></span>`;
     const [color, text] = row.querySelectorAll('input');
-    color.oninput = () => { setVar(v.varName, color.value); text.value = color.value; };
-    text.onchange = () => { const h = normalizeToHex(text.value); setVar(v.varName, h); color.value = h; text.value = h; };
+    color.oninput = () => { setVar(v.varName, color.value); text.value = color.value; updateDarkBtnIcon(); };
+    text.onchange = () => { const h = normalizeToHex(text.value); setVar(v.varName, h); color.value = h; text.value = h; updateDarkBtnIcon(); };
     c.appendChild(row);
   });
 }
@@ -2586,19 +3116,17 @@ function resetTheme() {
   showNotification('Thème par défaut rétabli ✓', 'success');
 }
 function exportTheme() { downloadJSON(getCurrentThemeObject(), `flashcards_theme_${new Date().toISOString().slice(0, 10)}.json`); showNotification('Thème exporté ✓', 'success'); }
-​
-// ====== COMPARATEUR DE TEXTE ======
+
+// ====== 11. COMPARATEUR DE TEXTE ======
 const comp = { showContext: false, onlyDeletions: false, changes: [], selectedId: null };
-function openComparator() { $id('comparatorModal').classList.add('show'); document.body.style.overflow = 'hidden'; }
+function openComparator() { if (workspace.modules.comparator === false) return; $id('comparatorModal').classList.add('show'); document.body.style.overflow = 'hidden'; }
 function closeComparator() { $id('comparatorModal').classList.remove('show'); document.body.style.overflow = ''; }
-const escapeHtmlComp = s => escapeHtml(s);
 const normalizeSpaces = s => s.replace(/[ \t]+/g, ' ');
 const isOnlySpaces = s => !s || /^\s+$/.test(s);
 const isWhitespaceOnlyChange = (r, a) => (r || '').replace(/\s+/g, '') === (a || '').replace(/\s+/g, '') && r !== a;
 const emojiFor = t => t === 'insertion' ? '➕' : t === 'suppression' ? '➖' : '♻️';
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-​
-/** Diff mot à mot de secours si la librairie jsdiff (CDN) n'est pas chargée. */
+
 function fallbackWordDiff(a, b) {
   const A = a.match(/\s+|[^\s]+/g) || [], B = b.match(/\s+|[^\s]+/g) || [];
   const n = A.length, m = B.length;
@@ -2617,7 +3145,7 @@ function fallbackWordDiff(a, b) {
   while (j < m) push('a', B[j++]);
   return out;
 }
-​
+
 function computeComp() {
   const oldTxt = $id('oldText').value || '', newTxt = $id('newText').value || '';
   const parts = window.Diff?.diffWordsWithSpace ? Diff.diffWordsWithSpace(oldTxt, newTxt) : fallbackWordDiff(oldTxt, newTxt);
@@ -2746,8 +3274,8 @@ function initComparator() {
   $id('oldText').value = 'Le contrat entre en vigueur le 1er janvier 2024.\nLe prix est de 100€.\nLe client accepte les conditions.';
   $id('newText').value = 'Le contrat prend effet le 1er janvier 2025.\nLe prix est de 120 €.\nLe client accepte pleinement les conditions générales.';
 }
-​
-// ====== PROFIL ======
+
+// ====== 12. PROFIL & UTILISATEURS ======
 function togglePublicProfile() {
   if (!currentUser) return;
   currentUser.publicProfile = $id('publicProfileToggle').checked;
@@ -2764,8 +3292,7 @@ function openProfileSettings() {
   setAvatar($id('avatarPreview'), currentUser);
   openModal('profileSettingsModal');
 }
-function closeProfileSettings() { closeModal('profileSettingsModal'); }
-​
+
 async function saveProfileSettings() {
   if (!currentUser) return;
   const oldName = currentUser.username;
@@ -2775,7 +3302,7 @@ async function saveProfileSettings() {
   const curPw = $id('settingsCurrentPassword').value.trim();
   const newPw = $id('settingsNewPassword').value.trim();
   const confirmPw = $id('settingsConfirmPassword').value.trim();
-​
+
   if (username.length < 3) return showNotification("Le nom d'utilisateur doit faire au moins 3 caractères", 'error');
   if (username !== oldName && allUsers[username]) return showNotification('Ce nom est déjà pris', 'error');
   if (newPw) {
@@ -2783,16 +3310,16 @@ async function saveProfileSettings() {
     if (newPw.length < 4) return showNotification('Mot de passe trop court (4 caractères min.)', 'error');
     if (hasPassword(currentUser) && !(await checkPassword(currentUser, curPw))) return showNotification('Mot de passe actuel incorrect', 'error');
     await setPassword(currentUser, newPw);
-    if (currentUser.guest) { delete currentUser.guest; currentUser.publicProfile = true; } // un invité avec mot de passe devient un vrai compte
+    if (currentUser.guest) { delete currentUser.guest; currentUser.publicProfile = true; }
   }
   currentUser.email = email;
   currentUser.bio = bio;
-​
+
   if (username !== oldName) {
     if (/^guest_/i.test(username)) return showNotification('Ce nom est réservé', 'error');
     renameKey(allUsers, oldName, username);
     currentUser.username = username;
-    [[KEYS.results(oldName), KEYS.results(username)], [KEYS.open(oldName), KEYS.open(username)], [KEYS.theme(oldName), KEYS.theme(username)]].forEach(([a, b]) => {
+    [[KEYS.results(oldName), KEYS.results(username)], [KEYS.open(oldName), KEYS.open(username)], [KEYS.theme(oldName), KEYS.theme(username)], [KEYS.workspace(oldName), KEYS.workspace(username)]].forEach(([a, b]) => {
       const v = store.get(a, null);
       if (v != null) { store.set(b, v); store.del(a); }
     });
@@ -2807,8 +3334,7 @@ function removeAvatar() {
   delete currentUser.avatar;
   saveData(); refreshUserUI(); setAvatar($id('avatarPreview'), currentUser);
 }
-​
-// ====== RECHERCHE D'UTILISATEURS & PARTAGE ======
+
 function searchUsers() {
   const q = $id('userSearchInput').value.trim().toLowerCase();
   const box = $id('userSearchResults');
@@ -2854,7 +3380,6 @@ function viewUserProfile(username) {
   if (!list.children.length) list.innerHTML = '<p class="empty-msg">Aucun cours public</p>';
   openModal('userProfileModal');
 }
-function closeUserProfileModal() { closeModal('userProfileModal'); }
 function importFromUser(username, catName, folderName) {
   const src = allUsers[username || viewedUser];
   if (!src) return;
@@ -2878,8 +3403,8 @@ function importFromUser(username, catName, folderName) {
   closeModal('userProfileModal');
   showNotification(`${plural(picks.length, 'cours')} importé(s) (${plural(n, 'carte')}) ✓`, 'success');
 }
-​
-// ====== IMPORT / EXPORT ======
+
+// ====== 13. IMPORT / EXPORT ======
 function sanitizeCardsArrayFlexible(arr) {
   if (!Array.isArray(arr)) return [];
   return arr.map(c => {
@@ -2890,7 +3415,6 @@ function sanitizeCardsArrayFlexible(arr) {
     return { question: sanitizeHtml(String(q)), answer: sanitizeHtml(String(a)), importance: normalizeImportance(c.importance ?? c.priority) };
   }).filter(x => x && (!isEmptyHtml(x.question) || !isEmptyHtml(x.answer)));
 }
-const sanitizeCardsArray = sanitizeCardsArrayFlexible;
 function sanitizeCategories(obj) {
   const out = {};
   if (!obj || typeof obj !== 'object') return out;
@@ -2939,7 +3463,7 @@ function isFullBackup(data) {
   const c = data && typeof data === 'object' && !Array.isArray(data) ? (data.categories || data.folders) : null;
   return !!(c && typeof c === 'object' && !Array.isArray(c) && Object.values(c).every(v => v && typeof v === 'object' && !Array.isArray(v)));
 }
-​
+
 function importCards() {
   const input = $id('fileInput');
   input.onchange = async e => {
@@ -2948,7 +3472,6 @@ function importCards() {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      // 1) Sauvegarde complète (« Exporter tout ») → restauration
       if (isFullBackup(data)) {
         const incoming = sanitizeCategories(data.categories || data.folders);
         const n = countCards(incoming);
@@ -2964,7 +3487,6 @@ function importCards() {
         saveData(); refreshCurrentPage();
         return showNotification(`Restauration terminée : ${plural(n, 'carte')} ✓`, 'success');
       }
-      // 2) Une seule liste
       const cards = sanitizeCardsArrayFlexible(extractSingleCardsArray(data));
       if (!cards.length) throw new Error('Aucune carte détectée dans ce fichier.');
       const meta = data.metadata || {};
@@ -2990,10 +3512,10 @@ function importCards() {
   };
   input.click();
 }
-​
+
 function exportAll() {
   if (!currentUser) return;
-  downloadJSON({ version: 2, categories, results, exportedAt: new Date().toISOString(), user: currentUser.username }, `flashcards_backup_${new Date().toISOString().slice(0, 10)}.json`);
+  downloadJSON({ version: 2, categories, results, workspace, exportedAt: new Date().toISOString(), user: currentUser.username }, `flashcards_backup_${new Date().toISOString().slice(0, 10)}.json`);
   showNotification('Exportation réussie ✓', 'success');
 }
 function exportCards() {
@@ -3002,8 +3524,7 @@ function exportCards() {
   downloadJSON({ cards, metadata: { category: currentCategory, folder: currentFolder, list: currentList, exportedAt: new Date().toISOString() } }, `flashcards_${currentFolder}_${currentList}.json`);
   showNotification('Cartes exportées ✓', 'success');
 }
-​
-// --- Import texte / Quizlet / CSV ---
+
 function showImportTextModal() {
   fillCategorySelect($id('importCatSelect'), currentCategory);
   toggleNewCatInput('importCatSelect', 'importNewCat');
@@ -3013,7 +3534,6 @@ function showImportTextModal() {
   $id('importPreview').textContent = '';
   openModal('importTextModal', 'importTextContent');
 }
-function closeImportTextModal() { closeModal('importTextModal'); }
 function updateImportFolderSelect() {
   const cat = $id('importCatSelect').value;
   const sel = $id('importFolderSelect');
@@ -3067,8 +3587,8 @@ function performTextImport() {
   showListsPage(cat, folder);
   showNotification(`${plural(cards.length, 'carte')} importée(s) ✓${cards.length < lines ? ` (${lines - cards.length} ligne(s) ignorée(s))` : ''}`, 'success', 4000);
 }
-​
-// ====== INTÉGRATION (embed) ======
+
+// ====== 14. INTÉGRATION (EMBED) ======
 function baseUrl() { return location.href.split('?')[0].split('#')[0]; }
 function embedCode(params) {
   const url = baseUrl() + '?' + new URLSearchParams({ embed: '1', ...params }).toString();
@@ -3077,18 +3597,18 @@ function embedCode(params) {
 async function copyFolderEmbed() {
   if (!currentCategory || !currentFolder) return showNotification("Sélectionne d'abord un cours", 'error');
   const ok = await copyText(embedCode({ u: currentUser.username, c: currentCategory, f: currentFolder }));
-  showNotification(ok ? "Code d'intégration copié ✓ (fonctionne dans ce navigateur)" : 'Copie impossible', ok ? 'success' : 'error', 4000);
+  showNotification(ok ? "Code d'intégration copié ✓" : 'Copie impossible', ok ? 'success' : 'error', 4000);
 }
 async function copyListEmbed(listName) {
   if (!currentCategory || !currentFolder || !listName) return showNotification("Sélectionne d'abord une liste", 'error');
   const ok = await copyText(embedCode({ u: currentUser.username, c: currentCategory, f: currentFolder, l: listName }));
-  showNotification(ok ? "Code d'intégration copié ✓ (fonctionne dans ce navigateur)" : 'Copie impossible', ok ? 'success' : 'error', 4000);
+  showNotification(ok ? "Code d'intégration copié ✓" : 'Copie impossible', ok ? 'success' : 'error', 4000);
 }
 function tryStartEmbed() {
   const p = new URLSearchParams(location.search);
   if (!p.has('embed')) return false;
   let u = p.get('u'), c = p.get('c'), f = p.get('f'), l = p.get('l');
-  if (!u && p.get('embed') && p.get('embed') !== '1') [u, c, f, l] = p.get('embed').split(':'); // ancien format
+  if (!u && p.get('embed') && p.get('embed') !== '1') [u, c, f, l] = p.get('embed').split(':');
   loadUsers();
   const user = allUsers[u];
   embedMode = true;
@@ -3106,13 +3626,13 @@ function tryStartEmbed() {
   if (l) startStudy(c, f, l, null); else showListsPage(c, f);
   return true;
 }
-​
-// ====== DÉMARRAGE ======
+
+// ====== 15. DÉMARRAGE ======
 function boot() {
   $id('addFormatPanel').innerHTML = renderFormatPanel('Add', 'importanceSelect');
   initComparator();
   enableCardsDragAndDrop();
-​
+
   $id('avatarInput').addEventListener('change', async e => {
     const file = e.target.files[0];
     e.target.value = '';
@@ -3136,11 +3656,8 @@ function boot() {
     $id('importPreview').textContent = lines ? `${plural(cards.length, 'carte')} détectée(s) sur ${plural(lines, 'ligne')} (séparateur : ${sepName})` : '';
   });
   $id('importSeparator').addEventListener('change', () => $id('importTextContent').dispatchEvent(new Event('input')));
-  // clic sur le fond d'une modale = fermeture
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m) closeModal(m.id); }));
-  // fermer la recherche d'utilisateurs en cliquant ailleurs
   document.addEventListener('click', e => { if (!e.target.closest('.user-search')) $id('userSearchResults').innerHTML = ''; });
-  // synchronisation entre onglets
   window.addEventListener('storage', e => {
     if (embedMode || !currentUser || e.key !== KEYS.users) return;
     const name = currentUser.username;
@@ -3155,8 +3672,6 @@ function boot() {
   if (!tryStartEmbed()) checkAuth();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-​
 </script>
 </body>
 </html>
-​
